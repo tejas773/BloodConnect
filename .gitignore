@@ -1,0 +1,27 @@
+# Virtual environments
+venv/
+.venv/
+
+# Python bytecode & cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Databases & backups (never commit user data)
+*.sqlite3
+sqlite_backup.json
+export_sqlite.py
+
+# Environment variables & secrets
+.env
+.env.*
+
+# Django collected static & user-uploaded media
+media/
+staticfiles/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Donation History – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <span class="bc-eyebrow mb-2">Donor Records</span>
+        <h2 class="fw-bold mb-1">My Donation History</h2>
+        <p class="text-secondary small mb-0">
+          Verified blood donations recorded by BloodConnect administrators. Accepting a contact request does not count as a completed donation until recorded.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'dashboard' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+          <i class="bi bi-arrow-left me-1"></i>Dashboard
+        </a>
+        {% if donor_profile %}
+          <a href="{% url 'donor_profile' %}" class="btn btn-bc-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-droplet-fill me-1"></i>My Donor Profile
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
+          <div class="text-muted xsmall text-uppercase fw-semibold">Blood Group</div>
+          <div class="fw-bold fs-2 text-danger mt-1">{{ donor_profile.blood_group|default:"—" }}</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
+          <div class="text-muted xsmall text-uppercase fw-semibold">Completed Donations</div>
+          <div class="fw-bold fs-2 text-success mt-1">{{ completed_count }}</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
+          <div class="text-muted xsmall text-uppercase fw-semibold">Total Units Donated</div>
+          <div class="fw-bold fs-2 text-dark mt-1">{{ total_units }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Donation History Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-header bg-white border-bottom p-4">
+        <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-danger me-2"></i>Recorded Donations</h5>
+      </div>
+      <div class="card-body p-0">
+        {% if not donor_profile %}
+          <div class="p-5 text-center">
+            <span class="bc-icon-circle mx-auto mb-3"><i class="bi bi-heart-pulse-fill"></i></span>
+            <h5 class="fw-bold mb-2">Not Registered as a Donor Yet</h5>
+            <p class="text-secondary small mb-4">Register as a blood donor to start tracking your blood donation history.</p>
+            <a href="{% url 'donor_register' %}" class="btn btn-bc-primary rounded-pill px-4">Become a Donor</a>
+          </div>
+        {% elif donations %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Donor Name</th>
+                  <th>Blood Group</th>
+                  <th>Donation Date</th>
+                  <th>Hospital / Donation Centre</th>
+                  <th>Units</th>
+                  <th class="pe-4">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for record in donations %}
+                <tr>
+                  <td class="ps-4 fw-semibold">{{ record.donor.full_name }}</td>
+                  <td><span class="badge bg-danger-subtle text-danger fw-bold">{{ record.blood_group }}</span></td>
+                  <td>{{ record.donation_date|date:"d M Y" }}</td>
+                  <td>{{ record.hospital_or_centre }}</td>
+                  <td>{{ record.units_donated }}</td>
+                  <td class="pe-4"><span class="badge {{ record.status_badge_class }} rounded-pill">{{ record.status }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-5 text-center text-secondary small">
+            <i class="bi bi-droplet text-danger fs-2 d-block mb-2"></i>
+            No donation records found yet. Once an administrator logs a donation, it will appear here.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

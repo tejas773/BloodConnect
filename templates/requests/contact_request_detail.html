@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ contact_req.request_id }} – Contact Request – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <span class="bc-eyebrow mb-2">Contact Request</span>
+            <h2 class="fw-bold mb-0">{{ contact_req.request_id }}</h2>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            {% if is_donor %}
+              <a href="{% url 'dashboard' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i>Donor Dashboard
+              </a>
+            {% else %}
+              <a href="{% url 'my_requests' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i>My Requests
+              </a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="bc-profile-banner p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="bc-profile-blood-badge">{{ contact_req.required_blood_group }}</div>
+              <div>
+                <h5 class="fw-bold text-white mb-1">
+                  {% if is_donor %}
+                    Request from {{ contact_req.requester.get_full_name|default:contact_req.requester.username }}
+                  {% else %}
+                    Request to {{ contact_req.donor.full_name }}
+                  {% endif %}
+                </h5>
+                <div class="text-white-50 small">
+                  <i class="bi bi-hospital me-1"></i>{{ contact_req.hospital_name }} &bull; {{ contact_req.city }}
+                </div>
+              </div>
+            </div>
+            <span class="badge {{ contact_req.status_badge_class }} rounded-pill px-3 py-2 fs-6">
+              {{ contact_req.status }}
+            </span>
+          </div>
+
+          <div class="card-body p-4 p-md-5">
+            <div class="row g-3 mb-4">
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Patient Name</div>
+                  <div class="fw-semibold text-dark mt-1">{{ contact_req.patient_name }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Required Blood Group</div>
+                  <div class="fw-bold text-danger mt-1">{{ contact_req.required_blood_group }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Request Date</div>
+                  <div class="fw-semibold text-dark mt-1">{{ contact_req.created_at|date:"d M Y, h:i A" }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Hospital Name</div>
+                  <div class="fw-semibold text-dark mt-1">{{ contact_req.hospital_name }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">City</div>
+                  <div class="fw-semibold text-dark mt-1">{{ contact_req.city }}</div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Message</div>
+                  <div class="text-dark small mt-1">{{ contact_req.message|default:"No additional message provided." }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CONSENT-BASED SHARED CONTACT DETAILS -->
+            {% if show_shared_contact %}
+              <div class="alert alert-success rounded-4 border-0 shadow-sm p-4 mb-4">
+                <h6 class="fw-bold mb-2">
+                  <i class="bi bi-check-circle-fill me-1"></i>Request Accepted — Shared Contact Details
+                </h6>
+                {% if is_requester %}
+                  <div class="row g-3 small mt-1">
+                    <div class="col-sm-6">
+                      <div class="text-muted">Donor Name</div>
+                      <div class="fw-bold text-dark">{{ contact_req.donor.full_name }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="text-muted">Donor Phone Number</div>
+                      <div class="fw-bold text-dark">{{ contact_req.donor.phone_number }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="text-muted">Donor Email</div>
+                      <div class="fw-bold text-dark">{{ contact_req.donor.user.email }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="text-muted">Donor Location</div>
+                      <div class="fw-bold text-dark">{{ contact_req.donor.city }}, {{ contact_req.donor.state }}</div>
+                    </div>
+                  </div>
+                {% elif is_donor %}
+                  <div class="row g-3 small mt-1">
+                    <div class="col-sm-6">
+                      <div class="text-muted">Requester Name</div>
+                      <div class="fw-bold text-dark">{{ contact_req.requester.get_full_name|default:contact_req.requester.username }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="text-muted">Requester Email</div>
+                      <div class="fw-bold text-dark">{{ contact_req.requester.email }}</div>
+                    </div>
+                    {% if contact_req.blood_request %}
+                      <div class="col-sm-6">
+                        <div class="text-muted">Emergency Contact Number</div>
+                        <div class="fw-bold text-dark">{{ contact_req.blood_request.contact_number }}</div>
+                      </div>
+                      <div class="col-sm-6">
+                        <div class="text-muted">Units Required / Date</div>
+                        <div class="fw-bold text-dark">{{ contact_req.blood_request.units_required }} unit(s) by {{ contact_req.blood_request.required_date|date:"d M Y" }}</div>
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+            {% else %}
+              <div class="alert alert-light border rounded-4 d-flex align-items-start gap-2 mb-4">
+                <i class="bi bi-shield-lock-fill text-danger mt-1 flex-shrink-0"></i>
+                <div class="small text-secondary">
+                  <strong class="text-dark">Contact Details Hidden:</strong>
+                  {% if contact_req.status == 'Pending' %}
+                    Private phone numbers and email addresses are hidden until the donor accepts this request.
+                  {% else %}
+                    This request is <strong>{{ contact_req.status }}</strong>, so private contact details are not shared.
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
+
+            <!-- Action Controls -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
+              <div class="xsmall text-muted">
+                {% if contact_req.responded_at %}
+                  Responded on {{ contact_req.responded_at|date:"d M Y, h:i A" }}
+                {% else %}
+                  Awaiting response
+                {% endif %}
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+                {% if is_donor and contact_req.status == 'Pending' %}
+                  <form method="post" action="{% url 'contact_request_respond' contact_req.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="accept">
+                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-4">
+                      <i class="bi bi-check2-circle me-1"></i>Accept Request
+                    </button>
+                  </form>
+                  <form method="post" action="{% url 'contact_request_respond' contact_req.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-4">
+                      <i class="bi bi-x-circle me-1"></i>Reject Request
+                    </button>
+                  </form>
+                {% endif %}
+
+                {% if is_requester and contact_req.status == 'Pending' %}
+                  <form method="post" action="{% url 'contact_request_cancel' contact_req.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-4">
+                      <i class="bi bi-x-circle me-1"></i>Cancel Request
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

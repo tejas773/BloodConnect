@@ -1,0 +1,114 @@
+<!-- Shared Sticky Navigation Bar -->
+<nav id="mainNavbar" class="navbar navbar-expand-lg navbar-light bg-white sticky-top bc-navbar">
+  <div class="container">
+    <!-- BloodConnect Brand Logo -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+      <span class="bc-logo-mark d-inline-flex align-items-center justify-content-center" aria-hidden="true">
+        <svg width="20" height="24" viewBox="0 0 24 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 1C12 1 2 11.4 2 18C2 23.5228 6.47715 27 12 27C17.5228 27 22 23.5228 22 18C22 11.4 12 1 12 1Z" fill="white"/>
+          <path d="M11 14H13V17H16V19H13V22H11V19H8V17H11V14Z" fill="#C62828"/>
+        </svg>
+      </span>
+      <span class="bc-brand-text">Blood<span class="text-danger">Connect</span></span>
+    </a>
+
+    <!-- Mobile Toggle Button -->
+    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Navigation Links -->
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'home' %}#about">About Us</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'donor_search' or request.resolver_match.url_name == 'donor_detail' %}active{% endif %}" href="{% url 'donor_search' %}">Find Donors</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'donor_register' %}active{% endif %}" href="{% url 'donor_register' %}">Become a Donor</a>
+        </li>
+        {% if user.is_authenticated %}
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'my_requests' or request.resolver_match.url_name == 'blood_request_create' %}active{% endif %}" href="{% url 'my_requests' %}">Requests</a>
+        </li>
+        {% endif %}
+      </ul>
+
+      <!-- Auth Action Controls -->
+      {% if user.is_authenticated %}
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 pt-2 pt-lg-0">
+          <!-- Notification Bell -->
+          <a href="{% url 'notifications_list' %}" class="bc-nav-bell position-relative align-self-start align-self-lg-center" aria-label="Notifications" title="Notifications">
+            <i class="bi bi-bell"></i>
+            {% if unread_notifications_count %}
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger bc-notif-badge">
+                {{ unread_notifications_count }}
+              </span>
+            {% endif %}
+          </a>
+
+          <!-- User Account Dropdown -->
+          <div class="dropdown">
+            <button class="btn btn-bc-outline btn-sm rounded-pill px-3 py-2 dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle text-danger me-1"></i>{{ user.first_name|default:user.username }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end rounded-4 mt-2 py-2 bc-dropdown-menu">
+              <li>
+                <a class="dropdown-item py-2" href="{% url 'dashboard' %}">
+                  <i class="bi bi-speedometer2 text-danger me-2"></i>Dashboard
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-2" href="{% url 'my_requests' %}">
+                  <i class="bi bi-list-check text-danger me-2"></i>My Requests
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-2" href="{% url 'donation_history' %}">
+                  <i class="bi bi-clock-history text-danger me-2"></i>Donation History
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-2" href="{% url 'donor_profile' %}">
+                  <i class="bi bi-droplet-fill text-danger me-2"></i>My Donor Profile
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-2" href="{% url 'profile_manage' %}">
+                  <i class="bi bi-gear text-danger me-2"></i>Account Settings
+                </a>
+              </li>
+              {% if user.is_staff %}
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <a class="dropdown-item py-2 fw-semibold" href="{% url 'admin_dashboard' %}">
+                    <i class="bi bi-shield-lock-fill text-dark me-2"></i>Admin Dashboard
+                  </a>
+                </li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'logout' %}" class="px-3">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-bc-primary btn-sm rounded-pill w-100">
+                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                  </button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        </div>
+      {% else %}
+        <div class="d-flex flex-column flex-lg-row gap-2 pt-2 pt-lg-0">
+          <a href="{% url 'login' %}" class="btn btn-bc-outline btn-sm rounded-pill px-4 py-2">Login</a>
+          <a href="{% url 'register' %}" class="btn btn-bc-primary btn-sm rounded-pill px-4 py-2">Register</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</nav>

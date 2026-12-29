@@ -1,0 +1,1115 @@
+/* ==========================================================================
+   BloodConnect – Refined White & Red Healthcare SaaS Design System
+   Palette: Primary Red (#C62828) · Dark Red (#A61B1B) · Soft Red (#FDECEC)
+            White (#FFFFFF) · Light Background (#F7F8FA) · Dark Navy (#172033)
+            Muted Text (#687386) · Success Green (#198754)
+   ========================================================================== */
+
+:root {
+  --bc-red: #C62828;
+  --bc-red-dark: #A61B1B;
+  --bc-red-light: #F4C7C7;
+  --bc-red-soft: #FDECEC;
+  --bc-ink: #172033;
+  --bc-body: #334155;
+  --bc-muted: #687386;
+  --bc-border: #E5E9F0;
+  --bc-border-subtle: #EDF0F5;
+  --bc-bg-light: #F7F8FA;
+  --bc-dark-bg: #172033;
+  --bc-success: #198754;
+  --bc-success-soft: #EAF6EF;
+
+  --bc-radius-sm: 10px;
+  --bc-radius-md: 14px;
+  --bc-radius-lg: 20px;
+  --bc-shadow-xs: 0 1px 3px rgba(23, 32, 51, 0.04);
+  --bc-shadow-sm: 0 6px 18px rgba(23, 32, 51, 0.05);
+  --bc-shadow-md: 0 14px 32px rgba(23, 32, 51, 0.08);
+  --bc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --bs-danger: #C62828;
+  --bs-danger-rgb: 198, 40, 40;
+  --bs-success: #198754;
+  --bs-success-rgb: 25, 135, 84;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--bc-body);
+  background-color: #FFFFFF;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .bc-brand-text, .bc-blood-code {
+  font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--bc-ink);
+  letter-spacing: -0.02em;
+}
+
+.text-dark {
+  color: var(--bc-ink) !important;
+}
+
+.text-secondary {
+  color: var(--bc-muted) !important;
+}
+
+.text-danger {
+  color: var(--bc-red) !important;
+}
+
+.bg-danger {
+  background-color: var(--bc-red) !important;
+}
+
+.bg-danger-subtle {
+  background-color: var(--bc-red-soft) !important;
+}
+
+.bg-success {
+  background-color: var(--bc-success) !important;
+}
+
+.bg-success-subtle {
+  background-color: var(--bc-success-soft) !important;
+}
+
+.text-success {
+  color: var(--bc-success) !important;
+}
+
+.xsmall {
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.xxsmall {
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+/* Subtle live dot */
+.bc-dot-success {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--bc-success);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.bc-dot-red {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--bc-red);
+  display: inline-block;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.14);
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.btn {
+  font-weight: 500;
+  transition: all 0.2s var(--bc-ease);
+}
+
+.btn-bc-primary {
+  background-color: var(--bc-red);
+  border: 1.5px solid var(--bc-red);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(198, 40, 40, 0.18);
+}
+
+.btn-bc-primary:hover,
+.btn-bc-primary:focus-visible {
+  background-color: var(--bc-red-dark);
+  border-color: var(--bc-red-dark);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(198, 40, 40, 0.24);
+}
+
+.btn-bc-outline {
+  background-color: #FFFFFF;
+  border: 1.5px solid var(--bc-border);
+  color: var(--bc-ink);
+  font-weight: 600;
+}
+
+.btn-bc-outline:hover,
+.btn-bc-outline:focus-visible,
+.btn-bc-outline.active {
+  background-color: var(--bc-red-soft);
+  border-color: var(--bc-red-light);
+  color: var(--bc-red);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Shared Navigation Bar
+   ========================================================================== */
+
+.bc-navbar {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--bc-border-subtle);
+  padding-top: 0.9rem !important;
+  padding-bottom: 0.9rem !important;
+  transition: box-shadow 0.25s var(--bc-ease), border-color 0.25s var(--bc-ease);
+}
+
+.bc-navbar.scrolled {
+  border-bottom-color: var(--bc-border);
+  box-shadow: 0 6px 22px rgba(23, 32, 51, 0.06);
+}
+
+.bc-logo-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background-color: var(--bc-red);
+  box-shadow: 0 4px 12px rgba(198, 40, 40, 0.24);
+  flex-shrink: 0;
+}
+
+.bc-brand-text {
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: var(--bc-ink);
+  letter-spacing: -0.025em;
+}
+
+.bc-navbar .nav-link {
+  color: var(--bc-muted);
+  font-weight: 500;
+  font-size: 0.93rem;
+  padding: 0.48rem 0.95rem !important;
+  border-radius: 999px;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.bc-navbar .nav-link:hover {
+  color: var(--bc-ink);
+  background-color: var(--bc-bg-light);
+}
+
+.bc-navbar .nav-link.active {
+  color: var(--bc-red);
+  background-color: var(--bc-red-soft);
+  font-weight: 600;
+}
+
+.bc-nav-bell {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  border: 1px solid var(--bc-border);
+  color: var(--bc-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: all 0.2s var(--bc-ease);
+}
+
+.bc-nav-bell:hover {
+  background-color: var(--bc-red-soft);
+  border-color: var(--bc-red-light);
+  color: var(--bc-red);
+}
+
+/* ==========================================================================
+   Homepage – Bright White & Red Healthcare SaaS Layout
+   ========================================================================== */
+
+.bc-hero {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(circle at 82% 28%, rgba(253, 236, 236, 0.9) 0%, rgba(255, 255, 255, 0) 44%),
+    radial-gradient(rgba(23, 32, 51, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 26px 26px;
+  padding: 4.75rem 0 5rem;
+  border-bottom: 1px solid var(--bc-border-subtle);
+  position: relative;
+  overflow: hidden;
+}
+
+.bc-badge {
+  background-color: var(--bc-red-soft);
+  color: var(--bc-red);
+  border: 1px solid var(--bc-red-light);
+  padding: 0.42rem 1rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.bc-hero-title {
+  font-size: clamp(2.5rem, 4.9vw, 3.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: var(--bc-ink);
+}
+
+.bc-hero-subtitle {
+  font-size: 1.09rem;
+  line-height: 1.72;
+  color: var(--bc-muted);
+  max-width: 520px;
+}
+
+.bc-hero-trust {
+  border-top: 1px solid var(--bc-border-subtle);
+  padding-top: 1.65rem;
+  margin-top: 2.1rem;
+}
+
+.bc-mini-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background-color: var(--bc-red-soft);
+  color: var(--bc-red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Premium White Hero Illustration Card */
+.bc-hero-visual {
+  position: relative;
+  max-width: 450px;
+  padding: 1.5rem 0;
+}
+
+.bc-visual-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--bc-border);
+  border-radius: 26px;
+  padding: 2.25rem 2rem;
+  position: relative;
+  z-index: 2;
+  box-shadow: var(--bc-shadow-md);
+}
+
+.bc-visual-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 22px;
+  background-color: var(--bc-red-soft);
+  border: 1px solid var(--bc-red-light);
+  flex-shrink: 0;
+}
+
+.bc-group-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: 0.42rem 0.7rem;
+  border-radius: 10px;
+  background-color: var(--bc-bg-light);
+  border: 1px solid var(--bc-border);
+  color: var(--bc-ink);
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 0.84rem;
+  text-decoration: none;
+  transition: all 0.2s var(--bc-ease);
+}
+
+.bc-group-pill:hover {
+  background-color: var(--bc-red-soft);
+  border-color: var(--bc-red-light);
+  color: var(--bc-red);
+  transform: translateY(-2px);
+}
+
+.bc-group-pill-accent {
+  background-color: var(--bc-red);
+  border-color: var(--bc-red);
+  color: #FFFFFF;
+}
+
+.bc-group-pill-accent:hover {
+  background-color: var(--bc-red-dark);
+  border-color: var(--bc-red-dark);
+  color: #FFFFFF;
+}
+
+.bc-floating-card {
+  position: absolute;
+  z-index: 3;
+  background-color: #FFFFFF;
+  border: 1px solid var(--bc-border);
+  border-radius: 14px;
+  padding: 0.65rem 0.95rem;
+  box-shadow: var(--bc-shadow-sm);
+}
+
+.bc-floating-top {
+  top: -4px;
+  right: -22px;
+}
+
+.bc-floating-bottom {
+  bottom: -4px;
+  left: -22px;
+}
+
+.bc-floating-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Sections */
+.bc-section {
+  padding: 5.5rem 0;
+}
+
+.bc-section-soft {
+  background-color: var(--bc-bg-light);
+  border-top: 1px solid var(--bc-border-subtle);
+  border-bottom: 1px solid var(--bc-border-subtle);
+}
+
+.bc-section-header {
+  max-width: 620px;
+}
+
+.bc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--bc-red);
+  background-color: var(--bc-red-soft);
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+}
+
+/* How It Works – Connected Step Cards */
+.bc-steps-wrap {
+  position: relative;
+}
+
+.bc-steps-connector {
+  position: absolute;
+  top: 52px;
+  left: 14%;
+  right: 14%;
+  height: 2px;
+  background-image: linear-gradient(to right, #CBD5E1 55%, transparent 45%);
+  background-size: 10px 2px;
+  z-index: 1;
+}
+
+.bc-step-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--bc-border) !important;
+  border-radius: 20px;
+  padding: 2rem;
+  position: relative;
+  z-index: 2;
+  box-shadow: var(--bc-shadow-xs) !important;
+  transition: transform 0.22s var(--bc-ease), box-shadow 0.22s var(--bc-ease), border-color 0.22s var(--bc-ease);
+}
+
+.bc-step-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--bc-red-light) !important;
+  box-shadow: var(--bc-shadow-md) !important;
+}
+
+.bc-step-number-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background-color: var(--bc-red);
+  color: #FFFFFF;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(198, 40, 40, 0.2);
+}
+
+.bc-step-index-bg {
+  font-family: 'Poppins', sans-serif;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #EEF1F6;
+  user-select: none;
+}
+
+.bc-icon-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background-color: var(--bc-red-soft);
+  border: 1px solid var(--bc-red-light);
+  color: var(--bc-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+}
+
+/* Why Choose BloodConnect – Spacious 2×2 Feature Cards */
+.bc-feature-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--bc-border) !important;
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: var(--bc-shadow-xs);
+  transition: transform 0.22s var(--bc-ease), box-shadow 0.22s var(--bc-ease), border-color 0.22s var(--bc-ease);
+}
+
+.bc-feature-card:hover {
+  border-color: var(--bc-red-light) !important;
+  transform: translateY(-4px);
+  box-shadow: var(--bc-shadow-md);
+}
+
+.bc-feature-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background-color: var(--bc-red-soft);
+  border: 1px solid var(--bc-red-light);
+  color: var(--bc-red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+  transition: all 0.22s var(--bc-ease);
+}
+
+.bc-feature-card:hover .bc-feature-icon {
+  background-color: var(--bc-red);
+  border-color: var(--bc-red);
+  color: #FFFFFF;
+}
+
+/* Blood Groups – Clean White Split Explorer */
+.bc-blood-card {
+  background-color: #FFFFFF;
+  border: 1.5px solid var(--bc-border) !important;
+  box-shadow: var(--bc-shadow-xs) !important;
+  transition: all 0.2s var(--bc-ease);
+  cursor: pointer;
+}
+
+.bc-blood-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--bc-red-light) !important;
+  box-shadow: var(--bc-shadow-sm) !important;
+}
+
+.bc-blood-card.active {
+  background-color: var(--bc-red);
+  border-color: var(--bc-red) !important;
+  box-shadow: 0 12px 26px rgba(198, 40, 40, 0.22) !important;
+}
+
+.bc-blood-drop {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: var(--bc-red-soft);
+  color: var(--bc-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  transition: all 0.2s var(--bc-ease);
+}
+
+.bc-blood-card.active .bc-blood-drop {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+.bc-blood-code {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--bc-ink);
+  line-height: 1.15;
+}
+
+.bc-blood-card.active .bc-blood-code {
+  color: #FFFFFF;
+}
+
+.bc-blood-tag {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--bc-muted);
+}
+
+.bc-blood-card.active .bc-blood-tag {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.bc-compat-panel {
+  background-color: #FFFFFF;
+  border: 1px solid var(--bc-border) !important;
+  border-top: 4px solid var(--bc-red) !important;
+  border-radius: 22px;
+  padding: 2rem;
+  box-shadow: var(--bc-shadow-sm) !important;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.bc-compat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  height: 54px;
+  padding: 0 0.85rem;
+  border-radius: 14px;
+  background-color: var(--bc-red);
+  color: #FFFFFF;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1.45rem;
+  box-shadow: 0 6px 16px rgba(198, 40, 40, 0.2);
+}
+
+.bc-compat-item {
+  background-color: var(--bc-bg-light);
+  border: 1px solid var(--bc-border-subtle);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+}
+
+/* About Panel */
+.bc-about-panel {
+  background-color: var(--bc-bg-light);
+  border: 1px solid var(--bc-border);
+  border-radius: 22px;
+}
+
+.bc-about-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--bc-border);
+  color: var(--bc-red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  box-shadow: var(--bc-shadow-xs);
+}
+
+/* Emergency Blood Request CTA Card (Soft Red – Bright & Cohesive) */
+.bc-emergency-cta {
+  background-color: var(--bc-red-soft);
+  border: 1px solid var(--bc-red-light);
+  border-radius: 24px;
+  padding: 3rem;
+  background-image: radial-gradient(circle at 92% 20%, rgba(198, 40, 40, 0.08) 0%, transparent 45%);
+}
+
+/* Modal Icon */
+.modal-icon-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--bc-red-soft);
+  color: var(--bc-red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+/* ==========================================================================
+   Shared Footer (Clean Dark Navy #172033)
+   ========================================================================== */
+
+.bc-footer {
+  background-color: var(--bc-dark-bg);
+}
+
+.bc-footer-accent {
+  color: #F87171;
+}
+
+.bc-footer-heading {
+  color: #FFFFFF;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  margin-bottom: 1.15rem;
+}
+
+.bc-footer-links li {
+  margin-bottom: 0.62rem;
+}
+
+.bc-footer-links a {
+  color: #CBD5E1;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.bc-footer-links a:hover {
+  color: #FFFFFF;
+}
+
+.bc-footer-card {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.4rem;
+}
+
+.bc-social-link {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: all 0.2s var(--bc-ease);
+}
+
+.bc-social-link:hover {
+  background-color: var(--bc-red);
+  border-color: var(--bc-red);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   Existing Internal Page Styles (Preserved for Phase-by-Phase Upgrade)
+   ========================================================================== */
+
+.bc-auth-section {
+  background-color: var(--bc-bg-light);
+  flex: 1 0 auto;
+}
+
+.bc-auth-card {
+  border-top: 4px solid var(--bc-red) !important;
+}
+
+.bc-auth-header {
+  background-color: #FFFFFF;
+}
+
+.bc-avatar-lg {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--bc-red);
+  color: #FFFFFF;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bc-stat-card {
+  transition: transform 0.2s var(--bc-ease), box-shadow 0.2s var(--bc-ease);
+}
+
+.bc-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--bc-shadow-sm) !important;
+}
+
+.bc-profile-banner {
+  background: linear-gradient(135deg, #C62828 0%, #A61B1B 100%);
+}
+
+.bc-profile-blood-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background-color: rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  color: #FFFFFF;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 1.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bc-detail-box {
+  background-color: var(--bc-bg-light);
+  border: 1px solid var(--bc-border);
+  border-radius: 14px;
+  padding: 0.9rem 1.1rem;
+  height: 100%;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--bc-red);
+  box-shadow: 0 0 0 0.2rem rgba(198, 40, 40, 0.12);
+}
+
+.form-check-input:checked {
+  background-color: var(--bc-red);
+  border-color: var(--bc-red);
+}
+
+.bc-search-hero {
+  background: radial-gradient(circle at 90% 15%, rgba(253, 236, 236, 0.85) 0%, #FFFFFF 55%);
+  border-bottom: 1px solid var(--bc-border);
+}
+
+.bc-filter-card {
+  border-top: 4px solid var(--bc-red) !important;
+}
+
+.bc-donor-card {
+  border-color: var(--bc-border) !important;
+  transition: all 0.22s var(--bc-ease);
+  background-color: #FFFFFF;
+}
+
+.bc-donor-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--bc-red-light) !important;
+  box-shadow: var(--bc-shadow-md);
+}
+
+.bc-donor-group-badge {
+  min-width: 58px;
+  height: 58px;
+  padding: 0 0.75rem;
+  border-radius: 16px;
+  background-color: var(--bc-red-soft);
+  border: 1px solid var(--bc-red-light);
+  color: var(--bc-red);
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bc-empty-state {
+  border: 2px dashed var(--bc-border) !important;
+}
+
+.bc-notif-badge {
+  font-size: 0.65rem;
+  min-width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.35rem;
+  border: 2px solid #FFFFFF;
+}
+
+.bc-notif-unread {
+  background-color: #FFF7F7;
+  border-left: 4px solid var(--bc-red);
+}
+
+.bc-dropdown-menu {
+  min-width: 224px;
+  border: 1px solid var(--bc-border) !important;
+  box-shadow: var(--bc-shadow-md) !important;
+}
+
+.bc-dropdown-menu .dropdown-item {
+  font-size: 0.9rem;
+  color: var(--bc-body);
+}
+
+.bc-dropdown-menu .dropdown-item:hover {
+  background-color: var(--bc-red-soft);
+  color: var(--bc-red);
+}
+
+.bc-admin-nav .nav-link {
+  color: var(--bc-ink);
+  background-color: #FFFFFF;
+  border: 1px solid var(--bc-border);
+  font-weight: 500;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  padding: 0.45rem 1.05rem;
+}
+
+.bc-admin-nav .nav-link:hover {
+  color: var(--bc-red);
+  border-color: var(--bc-red-light);
+  background-color: var(--bc-red-soft);
+}
+
+.bc-admin-nav .nav-link.active {
+  background-color: var(--bc-red);
+  border-color: var(--bc-red);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 991.98px) {
+  .bc-hero {
+    padding: 3.5rem 0 3.75rem;
+  }
+
+  .bc-section {
+    padding: 4rem 0;
+  }
+
+  .bc-steps-connector {
+    display: none;
+  }
+
+  .bc-floating-top {
+    right: -6px;
+  }
+
+  .bc-floating-bottom {
+    left: -6px;
+  }
+
+  .bc-emergency-cta {
+    padding: 2.25rem 1.75rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .bc-visual-card {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .bc-blood-code {
+    font-size: 1.6rem;
+  }
+}
+
+
+/* ==========================================================================
+   Minimal Startup Homepage (Scoped to home.html only)
+   ========================================================================== */
+
+.bc-min-hero {
+  background-color: #FFFFFF;
+  padding: 5.5rem 0 5rem;
+  border-bottom: 1px solid #EDF0F5;
+}
+
+.bc-min-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--bc-red);
+  letter-spacing: 0.02em;
+}
+
+.bc-min-eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 2px;
+  background-color: var(--bc-red);
+  border-radius: 2px;
+}
+
+.bc-min-title {
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-size: clamp(2.25rem, 4.4vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  color: var(--bc-ink);
+}
+
+.bc-min-lead {
+  font-size: 1.08rem;
+  line-height: 1.7;
+  color: var(--bc-muted);
+  max-width: 470px;
+}
+
+.bc-min-btn-primary {
+  background-color: var(--bc-red);
+  border: 1.5px solid var(--bc-red);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.96rem;
+  padding: 0.78rem 1.75rem;
+  border-radius: 10px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.bc-min-btn-primary:hover,
+.bc-min-btn-primary:focus-visible {
+  background-color: var(--bc-red-dark);
+  border-color: var(--bc-red-dark);
+  color: #FFFFFF;
+}
+
+.bc-min-btn-secondary {
+  background-color: #FFFFFF;
+  border: 1.5px solid #D5DCE6;
+  color: var(--bc-ink);
+  font-weight: 600;
+  font-size: 0.96rem;
+  padding: 0.78rem 1.75rem;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.bc-min-btn-secondary:hover,
+.bc-min-btn-secondary:focus-visible {
+  background-color: var(--bc-bg-light);
+  border-color: #B6C2D2;
+  color: var(--bc-ink);
+}
+
+.bc-min-art-frame {
+  background-color: var(--bc-bg-light);
+  border: 1px solid #E7ECF3;
+  border-radius: 22px;
+  padding: 2rem;
+  max-width: 500px;
+  margin-left: auto;
+}
+
+.bc-min-section {
+  padding: 4.5rem 0;
+}
+
+.bc-min-section-alt {
+  background-color: var(--bc-bg-light);
+  border-top: 1px solid #EDF0F5;
+  border-bottom: 1px solid #EDF0F5;
+}
+
+.bc-min-section-title {
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-size: clamp(1.6rem, 2.6vw, 2rem);
+  font-weight: 700;
+  color: var(--bc-ink);
+  letter-spacing: -0.02em;
+}
+
+.bc-min-step-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E7ECF3;
+  border-radius: 16px;
+  padding: 1.75rem;
+  height: 100%;
+}
+
+.bc-min-step-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background-color: var(--bc-red-soft);
+  color: var(--bc-red);
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.15rem;
+}
+
+.bc-min-benefit-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E7ECF3;
+  border-radius: 16px;
+  padding: 1.75rem;
+  height: 100%;
+  transition: border-color 0.2s ease;
+}
+
+.bc-min-benefit-card:hover {
+  border-color: #CFD8E5;
+}
+
+.bc-min-benefit-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--bc-bg-light);
+  border: 1px solid #E7ECF3;
+  color: var(--bc-red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  margin-bottom: 1.15rem;
+}
+
+@media (max-width: 991.98px) {
+  .bc-min-hero {
+    padding: 3.5rem 0 3.25rem;
+  }
+
+  .bc-min-art-frame {
+    margin: 0 auto;
+    padding: 1.25rem;
+  }
+
+  .bc-min-section {
+    padding: 3.5rem 0;
+  }
+}

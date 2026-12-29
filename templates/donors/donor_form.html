@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit Donor Profile{% else %}Become a Blood Donor{% endif %} – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <span class="bc-eyebrow mb-2">Donor Management</span>
+            <h2 class="fw-bold mb-0">
+              {% if is_edit %}Edit Donor Profile{% else %}Donor Registration Form{% endif %}
+            </h2>
+          </div>
+          <a href="{% if is_edit %}{% url 'donor_profile' %}{% else %}{% url 'dashboard' %}{% endif %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i>Back
+          </a>
+        </div>
+
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="card-body p-4 p-md-5">
+            <p class="text-secondary small mb-4">
+              {% if is_edit %}
+                Update your donor information below. Changing your details does not grant self-verification — verification is handled by authorized BloodConnect administrators only.
+              {% else %}
+                Fill in your accurate details below to register as a voluntary blood donor. Your private contact information is protected inside your account.
+              {% endif %}
+            </p>
+
+            <form method="post" novalidate>
+              {% csrf_token %}
+
+              {% if form.non_field_errors %}
+                <div class="alert alert-danger small rounded-3">
+                  {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <div class="row g-3">
+                <div class="col-md-8">
+                  <label for="{{ form.full_name.id_for_label }}" class="form-label fw-semibold small">Full Name</label>
+                  {{ form.full_name }}
+                  {% for error in form.full_name.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-4">
+                  <label for="{{ form.age.id_for_label }}" class="form-label fw-semibold small">Age (18–65)</label>
+                  {{ form.age }}
+                  {% for error in form.age.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.blood_group.id_for_label }}" class="form-label fw-semibold small">Blood Group</label>
+                  {{ form.blood_group }}
+                  {% for error in form.blood_group.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.phone_number.id_for_label }}" class="form-label fw-semibold small">Phone Number</label>
+                  {{ form.phone_number }}
+                  {% for error in form.phone_number.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.city.id_for_label }}" class="form-label fw-semibold small">City</label>
+                  {{ form.city }}
+                  {% for error in form.city.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.state.id_for_label }}" class="form-label fw-semibold small">State</label>
+                  {{ form.state }}
+                  {% for error in form.state.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.last_donation_date.id_for_label }}" class="form-label fw-semibold small">Last Donation Date (Optional)</label>
+                  {{ form.last_donation_date }}
+                  {% if form.last_donation_date.help_text %}
+                    <div class="form-text xsmall">{{ form.last_donation_date.help_text }}</div>
+                  {% endif %}
+                  {% for error in form.last_donation_date.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-6 d-flex align-items-center pt-md-4">
+                  <div class="form-check form-switch">
+                    {{ form.is_available }}
+                    <label class="form-check-label fw-semibold small" for="{{ form.is_available.id_for_label }}">
+                      {{ form.is_available.label }}
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="alert alert-light border rounded-3 mt-4 mb-0 small text-muted">
+                <i class="bi bi-shield-check text-danger me-1"></i>
+                <strong>Admin Verification:</strong> New donor profiles start as <em>Pending</em>. Only authorized admins can mark a donor profile as <em>Verified</em>.
+              </div>
+
+              <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-bc-primary rounded-pill px-4">
+                  <i class="bi bi-check2-circle me-1"></i>
+                  {% if is_edit %}Save Donor Changes{% else %}Submit Donor Registration{% endif %}
+                </button>
+                <a href="{% if is_edit %}{% url 'donor_profile' %}{% else %}{% url 'dashboard' %}{% endif %}" class="btn btn-light border rounded-pill px-4">
+                  Cancel
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

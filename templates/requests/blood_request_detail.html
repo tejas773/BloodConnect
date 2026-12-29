@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ blood_req.request_id }} – Blood Request Details – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <span class="bc-eyebrow mb-2">Blood Request</span>
+            <h2 class="fw-bold mb-0">{{ blood_req.request_id }}</h2>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'my_requests' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+              <i class="bi bi-arrow-left me-1"></i>My Requests
+            </a>
+            <a href="{% url 'donor_search' %}?blood_group={{ blood_req.blood_group|urlencode }}&city={{ blood_req.city|urlencode }}" class="btn btn-bc-primary btn-sm rounded-pill px-3">
+              <i class="bi bi-search me-1"></i>Find Matching Donors
+            </a>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="bc-profile-banner p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="bc-profile-blood-badge">{{ blood_req.blood_group }}</div>
+              <div>
+                <h5 class="fw-bold text-white mb-1">{{ blood_req.patient_name }}</h5>
+                <div class="text-white-50 small">
+                  <i class="bi bi-hospital me-1"></i>{{ blood_req.hospital_name }} &bull; {{ blood_req.city }}
+                </div>
+              </div>
+            </div>
+            <span class="badge {{ blood_req.status_badge_class }} rounded-pill px-3 py-2 fs-6">
+              {{ blood_req.status }}
+            </span>
+          </div>
+
+          <div class="card-body p-4 p-md-5">
+            <div class="row g-3 mb-4">
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Request ID</div>
+                  <div class="fw-bold text-dark mt-1">{{ blood_req.request_id }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Blood Group</div>
+                  <div class="fw-bold fs-5 text-danger mt-1">{{ blood_req.blood_group }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Units Required</div>
+                  <div class="fw-bold fs-5 text-dark mt-1">{{ blood_req.units_required }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Required Date</div>
+                  <div class="fw-semibold text-dark mt-1">{{ blood_req.required_date|date:"d M Y" }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">City &amp; State</div>
+                  <div class="fw-semibold text-dark mt-1">{{ blood_req.city }}, {{ blood_req.state }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Contact Number</div>
+                  <div class="fw-semibold text-dark mt-1">{{ blood_req.contact_number }}</div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Additional Information</div>
+                  <div class="text-dark small mt-1">{{ blood_req.additional_info|default:"No additional notes provided." }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Linked Contact Requests -->
+            {% if linked_contacts %}
+              <div class="border-top pt-4 mb-4">
+                <h6 class="fw-bold mb-3">Linked Donor Contact Requests</h6>
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>ID</th>
+                        <th>Donor</th>
+                        <th>Blood Group</th>
+                        <th>Status</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for cr in linked_contacts %}
+                      <tr>
+                        <td class="fw-semibold">{{ cr.request_id }}</td>
+                        <td>{{ cr.donor.full_name }}</td>
+                        <td><span class="badge bg-danger-subtle text-danger">{{ cr.required_blood_group }}</span></td>
+                        <td><span class="badge {{ cr.status_badge_class }} rounded-pill">{{ cr.status }}</span></td>
+                        <td class="text-end">
+                          <a href="{% url 'contact_request_detail' cr.pk %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">View</a>
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            {% endif %}
+
+            <!-- Bottom Actions -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
+              <div class="xsmall text-muted">
+                Submitted on {{ blood_req.created_at|date:"d M Y, h:i A" }}
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                {% if blood_req.status == 'Pending' %}
+                  <form method="post" action="{% url 'blood_request_cancel' blood_req.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-4">
+                      <i class="bi bi-x-circle me-1"></i>Cancel Request
+                    </button>
+                  </form>
+                {% endif %}
+                <a href="{% url 'my_requests' %}" class="btn btn-light border btn-sm rounded-pill px-4">Done</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

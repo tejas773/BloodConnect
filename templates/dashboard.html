@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <!-- Dashboard Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <span class="bc-eyebrow mb-2">User Dashboard</span>
+        <h2 class="fw-bold mb-1">Hello, {{ user.first_name|default:user.username }}!</h2>
+        <p class="text-secondary small mb-0">Manage your BloodConnect account and blood donor profile from one place.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'my_requests' %}" class="btn btn-light border btn-sm rounded-pill px-3">
+          <i class="bi bi-list-check text-danger me-1"></i>My Requests
+        </a>
+        <a href="{% url 'donation_history' %}" class="btn btn-light border btn-sm rounded-pill px-3">
+          <i class="bi bi-clock-history text-danger me-1"></i>Donation History
+        </a>
+        <a href="{% url 'blood_request_create' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+          <i class="bi bi-plus-circle me-1"></i>Request Blood
+        </a>
+        <a href="{% url 'profile_manage' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+          <i class="bi bi-gear me-1"></i>Account Settings
+        </a>
+        {% if donor_profile %}
+          <a href="{% url 'donor_profile' %}" class="btn btn-bc-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-droplet-fill me-1"></i>View Donor Profile
+          </a>
+        {% else %}
+          <a href="{% url 'donor_register' %}" class="btn btn-bc-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-heart-fill me-1"></i>Become a Donor
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold">Donor Status</span>
+            <span class="bc-mini-icon"><i class="bi bi-person-heart"></i></span>
+          </div>
+          {% if donor_profile %}
+            <h4 class="fw-bold text-dark mb-1">Registered</h4>
+            <div class="text-success small fw-medium">
+              <i class="bi bi-check-circle-fill me-1"></i>Blood Group: {{ donor_profile.blood_group }}
+            </div>
+          {% else %}
+            <h4 class="fw-bold text-dark mb-1">Not Registered</h4>
+            <div class="text-muted small">Join as a donor to save lives</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold">Availability</span>
+            <span class="bc-mini-icon"><i class="bi bi-activity"></i></span>
+          </div>
+          {% if donor_profile %}
+            {% if donor_profile.is_available %}
+              <h4 class="fw-bold text-success mb-1">Available</h4>
+              <div class="text-muted small">Ready to donate blood</div>
+            {% else %}
+              <h4 class="fw-bold text-secondary mb-1">Unavailable</h4>
+              <div class="text-muted small">Currently paused</div>
+            {% endif %}
+          {% else %}
+            <h4 class="fw-bold text-muted mb-1">—</h4>
+            <div class="text-muted small">Register as a donor first</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold">Admin Verification</span>
+            <span class="bc-mini-icon"><i class="bi bi-patch-check-fill"></i></span>
+          </div>
+          {% if donor_profile %}
+            {% if donor_profile.is_verified %}
+              <h4 class="fw-bold text-success mb-1">Verified</h4>
+              <div class="text-muted small">Approved by admin</div>
+            {% else %}
+              <h4 class="fw-bold text-warning mb-1">Pending</h4>
+              <div class="text-muted small">Awaiting admin review</div>
+            {% endif %}
+          {% else %}
+            <h4 class="fw-bold text-muted mb-1">—</h4>
+            <div class="text-muted small">Verification starts after registration</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Dashboard Panels -->
+    <div class="row g-4">
+      <!-- Account Overview -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="bc-avatar-lg">
+              {{ user.first_name|default:user.username|slice:":1"|upper }}
+            </div>
+            <div>
+              <h5 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h5>
+              <div class="text-muted small">@{{ user.username }}</div>
+            </div>
+          </div>
+
+          <ul class="list-group list-group-flush small mb-3">
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="text-muted">Email</span>
+              <span class="fw-medium text-dark">{{ user.email|default:"Not provided" }}</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="text-muted">Member Since</span>
+              <span class="fw-medium text-dark">{{ user.date_joined|date:"d M Y" }}</span>
+            </li>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span class="text-muted">Account Type</span>
+              <span class="fw-medium text-dark">{% if user.is_staff %}Administrator{% else %}Standard User{% endif %}</span>
+            </li>
+          </ul>
+
+          <div class="d-flex gap-2 mt-auto">
+            <a href="{% url 'profile_manage' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3 flex-grow-1">
+              <i class="bi bi-pencil-square me-1"></i>Edit Account
+            </a>
+            {% if user.is_staff %}
+              <a href="{% url 'admin_dashboard' %}" class="btn btn-dark btn-sm rounded-pill px-3">
+                <i class="bi bi-shield-lock me-1"></i>Admin Panel
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Donor Profile Quick Panel -->
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          {% if donor_profile %}
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h5 class="fw-bold mb-0">
+                <i class="bi bi-droplet-fill text-danger me-2"></i>Your Donor Profile
+              </h5>
+              <span class="bc-compat-badge">{{ donor_profile.blood_group }}</span>
+            </div>
+
+            <div class="row g-3 small mb-4">
+              <div class="col-sm-6">
+                <div class="text-muted">Full Name</div>
+                <div class="fw-semibold text-dark">{{ donor_profile.full_name }}</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="text-muted">Age</div>
+                <div class="fw-semibold text-dark">{{ donor_profile.age }} years</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="text-muted">Location</div>
+                <div class="fw-semibold text-dark">{{ donor_profile.city }}, {{ donor_profile.state }}</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="text-muted">Last Donation Date</div>
+                <div class="fw-semibold text-dark">{{ donor_profile.last_donation_date|date:"d M Y"|default:"Not recorded yet" }}</div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-auto">
+              <a href="{% url 'donor_profile' %}" class="btn btn-bc-primary btn-sm rounded-pill px-4">
+                <i class="bi bi-eye me-1"></i>View Full Profile
+              </a>
+              <a href="{% url 'donor_edit' %}" class="btn btn-bc-outline btn-sm rounded-pill px-4">
+                <i class="bi bi-pencil me-1"></i>Edit Donor Info
+              </a>
+              <form method="post" action="{% url 'donor_toggle_availability' %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'dashboard' %}">
+                <button type="submit" class="btn btn-light border btn-sm rounded-pill px-3">
+                  {% if donor_profile.is_available %}
+                    <i class="bi bi-pause-circle text-secondary me-1"></i>Mark Unavailable
+                  {% else %}
+                    <i class="bi bi-check-circle text-success me-1"></i>Mark Available
+                  {% endif %}
+                </button>
+              </form>
+            </div>
+          {% else %}
+            <div class="text-center py-4 my-auto">
+              <span class="bc-icon-circle mx-auto mb-3">
+                <i class="bi bi-heart-pulse-fill"></i>
+              </span>
+              <h5 class="fw-bold mb-2">Become a Blood Donor Today</h5>
+              <p class="text-secondary small mx-auto mb-4" style="max-width: 420px;">
+                You haven't created a donor profile yet. Register your blood group, location, and availability so you are ready to help save lives.
+              </p>
+              <a href="{% url 'donor_register' %}" class="btn btn-bc-primary rounded-pill px-4">
+                <i class="bi bi-heart-fill me-1"></i>Register as a Donor
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Received Contact Requests (Donor Response System) -->
+    {% if donor_profile %}
+      <div class="card border-0 shadow-sm rounded-4 mt-4 overflow-hidden">
+        <div class="card-header bg-white border-bottom p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h5 class="fw-bold mb-0">
+              <i class="bi bi-inbox-fill text-danger me-2"></i>Received Contact Requests
+              {% if pending_received_count %}
+                <span class="badge bg-warning text-dark rounded-pill ms-1 fs-6">{{ pending_received_count }} Pending</span>
+              {% endif %}
+            </h5>
+            <div class="xsmall text-muted mt-1">Accepting a request shares your phone number &amp; email securely with the requester.</div>
+          </div>
+          <a href="{% url 'my_requests' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+            View My Sent Requests ({{ my_pending_count }} pending)
+          </a>
+        </div>
+
+        <div class="card-body p-0">
+          {% if received_requests %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-4">Requester Name</th>
+                    <th>Required Blood Group</th>
+                    <th>Hospital Name</th>
+                    <th>City</th>
+                    <th>Request Date</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for req in received_requests %}
+                  <tr>
+                    <td class="ps-4 fw-semibold">
+                      {{ req.requester.get_full_name|default:req.requester.username }}
+                      <div class="xsmall text-muted fw-normal">{{ req.request_id }}</div>
+                    </td>
+                    <td><span class="badge bg-danger-subtle text-danger fw-bold">{{ req.required_blood_group }}</span></td>
+                    <td>{{ req.hospital_name }}</td>
+                    <td>{{ req.city }}</td>
+                    <td>{{ req.created_at|date:"d M Y" }}</td>
+                    <td><span class="badge {{ req.status_badge_class }} rounded-pill">{{ req.status }}</span></td>
+                    <td class="text-end pe-4">
+                      <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                        <a href="{% url 'contact_request_detail' req.pk %}" class="btn btn-light border btn-sm rounded-pill px-3">View</a>
+                        {% if req.status == 'Pending' %}
+                          <form method="post" action="{% url 'contact_request_respond' req.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="accept">
+                            <input type="hidden" name="next" value="{% url 'dashboard' %}">
+                            <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">
+                              <i class="bi bi-check-lg me-1"></i>Accept
+                            </button>
+                          </form>
+                          <form method="post" action="{% url 'contact_request_respond' req.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reject">
+                            <input type="hidden" name="next" value="{% url 'dashboard' %}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                              <i class="bi bi-x-lg me-1"></i>Reject
+                            </button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-5 text-center text-secondary small">
+              <i class="bi bi-inbox text-danger fs-2 d-block mb-2"></i>
+              No contact requests received yet. When a user needs your blood group, their request will appear here.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

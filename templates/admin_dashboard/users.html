@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users – Admin Dashboard – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container">
+    {% include 'admin_dashboard/nav.html' with page_heading="Manage Users" %}
+
+    <!-- Search & Filter Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-6">
+          <label class="form-label xsmall fw-semibold text-muted mb-1">Search Users</label>
+          <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Username, name, or email...">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label xsmall fw-semibold text-muted mb-1">Role</label>
+          <select name="role" class="form-select form-select-sm">
+            <option value="">All Roles</option>
+            <option value="staff" {% if role == 'staff' %}selected{% endif %}>Administrators</option>
+            <option value="regular" {% if role == 'regular' %}selected{% endif %}>Standard Users</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-bc-primary btn-sm rounded-pill px-3 flex-grow-1">Filter</button>
+          <a href="{% url 'admin_users' %}" class="btn btn-light border btn-sm rounded-pill px-3">Clear</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-body p-0">
+        {% if users %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Username</th>
+                  <th>Full Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Donor Profile</th>
+                  <th>Joined</th>
+                  <th class="pe-4">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for u in users %}
+                <tr>
+                  <td class="ps-4 fw-semibold">@{{ u.username }}</td>
+                  <td>{{ u.get_full_name|default:"—" }}</td>
+                  <td>{{ u.email|default:"—" }}</td>
+                  <td>
+                    {% if u.is_staff %}
+                      <span class="badge bg-dark rounded-pill">Admin</span>
+                    {% else %}
+                      <span class="badge bg-light text-dark border rounded-pill">User</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if u.donor_profile %}
+                      <span class="badge bg-danger-subtle text-danger rounded-pill">{{ u.donor_profile.blood_group }}</span>
+                    {% else %}
+                      <span class="text-muted">None</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ u.date_joined|date:"d M Y" }}</td>
+                  <td class="pe-4">
+                    {% if u.is_active %}
+                      <span class="badge bg-success-subtle text-success rounded-pill">Active</span>
+                    {% else %}
+                      <span class="badge bg-secondary-subtle text-secondary rounded-pill">Inactive</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-5 text-center text-secondary small">No users matched your search criteria.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

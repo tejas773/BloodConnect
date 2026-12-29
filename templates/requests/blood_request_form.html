@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Blood Request – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <span class="bc-eyebrow mb-2">Emergency Blood Need</span>
+            <h2 class="fw-bold mb-0">Submit Blood Request</h2>
+          </div>
+          <a href="{% url 'my_requests' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+            <i class="bi bi-list-check me-1"></i>My Requests
+          </a>
+        </div>
+
+        <div class="card border-0 shadow-lg rounded-4 bc-auth-card">
+          <div class="card-body p-4 p-md-5">
+            <p class="text-secondary small mb-4">
+              Fill in the patient and hospital details below. A unique Request ID will be generated so you can track its status securely from your dashboard.
+            </p>
+
+            <form method="post" novalidate>
+              {% csrf_token %}
+
+              {% if form.non_field_errors %}
+                <div class="alert alert-danger small rounded-3">
+                  {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <div class="row g-3">
+                <div class="col-md-7">
+                  <label for="{{ form.patient_name.id_for_label }}" class="form-label fw-semibold small">Patient Name</label>
+                  {{ form.patient_name }}
+                  {% for error in form.patient_name.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-5">
+                  <label for="{{ form.blood_group.id_for_label }}" class="form-label fw-semibold small">{{ form.blood_group.label }}</label>
+                  {{ form.blood_group }}
+                  {% for error in form.blood_group.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-12">
+                  <label for="{{ form.hospital_name.id_for_label }}" class="form-label fw-semibold small">Hospital Name</label>
+                  {{ form.hospital_name }}
+                  {% for error in form.hospital_name.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.city.id_for_label }}" class="form-label fw-semibold small">City</label>
+                  {{ form.city }}
+                  {% for error in form.city.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.state.id_for_label }}" class="form-label fw-semibold small">State</label>
+                  {{ form.state }}
+                  {% for error in form.state.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-4">
+                  <label for="{{ form.units_required.id_for_label }}" class="form-label fw-semibold small">{{ form.units_required.label }}</label>
+                  {{ form.units_required }}
+                  {% for error in form.units_required.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-4">
+                  <label for="{{ form.required_date.id_for_label }}" class="form-label fw-semibold small">Required Date</label>
+                  {{ form.required_date }}
+                  {% for error in form.required_date.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-4">
+                  <label for="{{ form.contact_number.id_for_label }}" class="form-label fw-semibold small">Contact Number</label>
+                  {{ form.contact_number }}
+                  {% for error in form.contact_number.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-12">
+                  <label for="{{ form.additional_info.id_for_label }}" class="form-label fw-semibold small">{{ form.additional_info.label }}</label>
+                  {{ form.additional_info }}
+                  {% for error in form.additional_info.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="alert alert-light border rounded-3 mt-4 mb-0 small text-muted">
+                <i class="bi bi-lock-fill text-danger me-1"></i>
+                <strong>Privacy Protected:</strong> Patient details and contact numbers are kept private inside your account and are never listed publicly.
+              </div>
+
+              <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-bc-primary rounded-pill px-4">
+                  <i class="bi bi-send-fill me-1"></i>Submit Blood Request
+                </button>
+                <a href="{% url 'my_requests' %}" class="btn btn-light border rounded-pill px-4">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

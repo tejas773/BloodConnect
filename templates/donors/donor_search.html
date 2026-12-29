@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Blood Donors – BloodConnect{% endblock %}
+
+{% block content %}
+<!-- Search Page Header -->
+<section class="bc-search-hero py-5">
+  <div class="container">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-8">
+        <span class="bc-eyebrow mb-2">Donor Directory</span>
+        <h1 class="fw-bold mb-2">Find Blood Donors</h1>
+        <p class="text-secondary mb-0">
+          Search verified and currently available blood donors by blood group, city, and state.
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <span class="badge bg-white text-dark border rounded-pill px-3 py-2 shadow-sm">
+          <i class="bi bi-shield-check text-danger me-1"></i>
+          Private phone &amp; email protected
+        </span>
+      </div>
+    </div>
+
+    <!-- Search Filter Form (GET Request) -->
+    <div class="card border-0 shadow-lg rounded-4 mt-4 bc-filter-card">
+      <div class="card-body p-4">
+        <form method="get" action="{% url 'donor_search' %}" novalidate>
+          <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-lg-3">
+              <label for="{{ form.blood_group.id_for_label }}" class="form-label fw-semibold small mb-1">
+                <i class="bi bi-droplet-fill text-danger me-1"></i>{{ form.blood_group.label }}
+              </label>
+              {{ form.blood_group }}
+              {% for error in form.blood_group.errors %}
+                <div class="text-danger xsmall mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+              <label for="{{ form.city.id_for_label }}" class="form-label fw-semibold small mb-1">
+                <i class="bi bi-building text-danger me-1"></i>{{ form.city.label }}
+              </label>
+              {{ form.city }}
+              {% for error in form.city.errors %}
+                <div class="text-danger xsmall mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+              <label for="{{ form.state.id_for_label }}" class="form-label fw-semibold small mb-1">
+                <i class="bi bi-geo-alt text-danger me-1"></i>{{ form.state.label }}
+              </label>
+              {{ form.state }}
+              {% for error in form.state.errors %}
+                <div class="text-danger xsmall mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+              <label for="{{ form.availability.id_for_label }}" class="form-label fw-semibold small mb-1">
+                <i class="bi bi-activity text-danger me-1"></i>{{ form.availability.label }}
+              </label>
+              {{ form.availability }}
+              {% for error in form.availability.errors %}
+                <div class="text-danger xsmall mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-3 border-top">
+            <div class="xsmall text-muted">
+              <i class="bi bi-info-circle text-danger me-1"></i>
+              Only admin-verified and currently available donors appear in public search results.
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'donor_search' %}" class="btn btn-light border rounded-pill px-4 btn-sm">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Clear Filters
+              </a>
+              <button type="submit" class="btn btn-bc-primary rounded-pill px-4 btn-sm">
+                <i class="bi bi-search me-1"></i>Search Donors
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Search Results Section -->
+<section class="py-5 bg-white flex-grow-1">
+  <div class="container">
+    <!-- Validation Errors Banner -->
+    {% if form.errors %}
+      <div class="alert alert-danger rounded-4 shadow-sm d-flex align-items-start gap-2 mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
+        <div>
+          <div class="fw-semibold small">Invalid search parameters</div>
+          <div class="small">Please check the highlighted filter fields above and try again.</div>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Unavailable Filter Privacy Notice -->
+    {% if unavailable_notice %}
+      <div class="alert alert-info rounded-4 shadow-sm d-flex align-items-start gap-2 mb-4" role="alert">
+        <i class="bi bi-shield-lock-fill mt-1 flex-shrink-0"></i>
+        <div class="small">
+          <strong>Unavailable donors are hidden.</strong> For donor privacy and emergency accuracy, BloodConnect publicly displays only verified and currently available donors.
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Results Summary Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <h4 class="fw-bold mb-0">
+        Matching Donors
+        <span class="badge bg-danger-subtle text-danger rounded-pill fs-6 ms-1">{{ result_count }}</span>
+      </h4>
+      {% if has_filters %}
+        <a href="{% url 'donor_search' %}" class="text-danger small fw-semibold text-decoration-none">
+          <i class="bi bi-x-circle me-1"></i>Reset all filters
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Donor Result Cards Grid -->
+    {% if donors %}
+      <div class="row g-4">
+        {% for donor in donors %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 border bc-donor-card rounded-4 p-4">
+            <!-- Top Row: Blood Group & Badges -->
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <div class="bc-donor-group-badge">{{ donor.blood_group }}</div>
+              <div class="d-flex flex-column align-items-end gap-1">
+                <span class="badge bg-success-subtle text-success rounded-pill">
+                  <i class="bi bi-check-circle-fill me-1"></i>Available
+                </span>
+                <span class="badge bg-primary-subtle text-primary rounded-pill">
+                  <i class="bi bi-patch-check-fill me-1"></i>Verified
+                </span>
+              </div>
+            </div>
+
+            <!-- Donor Public Info -->
+            <h5 class="fw-bold text-dark mb-1">{{ donor.full_name }}</h5>
+            <p class="text-secondary small mb-3">
+              <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ donor.city }}, {{ donor.state }}
+            </p>
+
+            <div class="small text-muted bg-light rounded-3 p-2 px-3 mb-4">
+              <i class="bi bi-lock-fill text-danger me-1"></i>
+              Phone &amp; email kept private for safety.
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 mt-auto">
+              <a href="{% url 'donor_detail' donor.pk %}" class="btn btn-bc-outline btn-sm rounded-pill px-3 flex-grow-1">
+                <i class="bi bi-person-vcard me-1"></i>View Profile
+              </a>
+              <a href="{% url 'contact_request_create' donor.pk %}" class="btn btn-bc-primary btn-sm rounded-pill px-3 flex-grow-1">
+                <i class="bi bi-send-fill me-1"></i>Contact Request
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <!-- Empty / No Results State -->
+      <div class="card border-0 bg-light rounded-4 p-5 text-center bc-empty-state">
+        <span class="bc-icon-circle mx-auto mb-3">
+          <i class="bi bi-search-heart"></i>
+        </span>
+        <h4 class="fw-bold mb-2">No Results Found</h4>
+        <p class="text-secondary small mx-auto mb-4" style="max-width: 460px;">
+          {% if unavailable_notice %}
+            Switch the Availability filter back to <strong>Available Only</strong> to browse active, verified blood donors.
+          {% elif has_filters %}
+            No verified and available donors matched your current search filters. Try removing a filter or searching another city or blood group.
+          {% else %}
+            There are currently no verified and available donors listed yet. Register as a donor and ask an admin to verify your profile to appear here.
+          {% endif %}
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          {% if has_filters %}
+            <a href="{% url 'donor_search' %}" class="btn btn-bc-primary rounded-pill px-4">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Clear Filters
+            </a>
+          {% endif %}
+          <a href="{% url 'donor_register' %}" class="btn btn-bc-outline rounded-pill px-4">
+            <i class="bi bi-heart-fill me-1"></i>Become a Donor
+          </a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

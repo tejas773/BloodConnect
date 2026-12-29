@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Contact Requests – Admin Dashboard – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container">
+    {% include 'admin_dashboard/nav.html' with page_heading="Manage Contact Requests" %}
+
+    <!-- Search & Filter Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-7">
+          <label class="form-label xsmall fw-semibold text-muted mb-1">Search Contact Requests</label>
+          <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Request ID, requester, donor, patient, hospital...">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label xsmall fw-semibold text-muted mb-1">Status</label>
+          <select name="status" class="form-select form-select-sm">
+            <option value="">All Statuses</option>
+            {% for code, label in status_choices %}
+              <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+          <button type="submit" class="btn btn-bc-primary btn-sm rounded-pill px-3 flex-grow-1">Filter</button>
+          <a href="{% url 'admin_contact_requests' %}" class="btn btn-light border btn-sm rounded-pill px-2">Clear</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-body p-0">
+        {% if contact_requests %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Request ID</th>
+                  <th>Requester</th>
+                  <th>Target Donor</th>
+                  <th>Group</th>
+                  <th>Hospital &amp; City</th>
+                  <th>Created</th>
+                  <th class="pe-4">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for cr in contact_requests %}
+                <tr>
+                  <td class="ps-4 fw-semibold">{{ cr.request_id }}</td>
+                  <td>{{ cr.requester.get_full_name|default:cr.requester.username }}</td>
+                  <td>{{ cr.donor.full_name }}</td>
+                  <td><span class="badge bg-danger-subtle text-danger fw-bold">{{ cr.required_blood_group }}</span></td>
+                  <td>{{ cr.hospital_name }}, {{ cr.city }}</td>
+                  <td>{{ cr.created_at|date:"d M Y" }}</td>
+                  <td class="pe-4"><span class="badge {{ cr.status_badge_class }} rounded-pill">{{ cr.status }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-5 text-center text-secondary small">No contact requests matched your filters.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

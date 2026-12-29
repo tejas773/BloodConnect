@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}BloodConnect – Find Blood Donors. Make Every Drop Count.{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section id="home" class="bc-min-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <!-- Left Content -->
+      <div class="col-lg-6">
+        <span class="bc-min-eyebrow mb-3">Connecting Lives Through Donation</span>
+        <h1 class="bc-min-title mb-3">Find Blood Donors. Make Every Drop Count.</h1>
+        <p class="bc-min-lead mb-4">
+          A simple platform connecting voluntary blood donors with people who need blood.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'donor_search' %}" class="btn bc-min-btn-primary">Find Blood Donors</a>
+          <a href="{% url 'donor_register' %}" class="btn bc-min-btn-secondary">Become a Donor</a>
+        </div>
+      </div>
+
+      <!-- Right Minimal Abstract Healthcare Illustration -->
+      <div class="col-lg-6">
+        <div class="bc-min-art-frame">
+          <svg viewBox="0 0 420 300" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-100 h-auto d-block" role="img" aria-label="Minimal abstract healthcare donor connection illustration">
+            <!-- Soft geometric backdrop rings -->
+            <circle cx="210" cy="150" r="118" fill="#FFFFFF" stroke="#E7ECF3" stroke-width="1.5"/>
+            <circle cx="210" cy="150" r="82" fill="#FDECEC" fill-opacity="0.55" stroke="#F4C7C7" stroke-width="1.2"/>
+
+            <!-- Subtle connector paths between care nodes -->
+            <path d="M112 108 L178 140" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="4 4"/>
+            <path d="M308 108 L242 140" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="4 4"/>
+            <path d="M126 210 L182 170" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="4 4"/>
+            <path d="M294 210 L238 170" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="4 4"/>
+
+            <!-- Central clean medical cross tile -->
+            <rect x="174" y="114" width="72" height="72" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+            <rect x="203" y="132" width="14" height="36" rx="4" fill="#C62828"/>
+            <rect x="192" y="143" width="36" height="14" rx="4" fill="#C62828"/>
+
+            <!-- Outer minimalist network cards (no text clutter) -->
+            <rect x="64" y="82" width="60" height="44" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+            <circle cx="84" cy="104" r="7" fill="#FDECEC"/>
+            <circle cx="84" cy="104" r="3" fill="#C62828"/>
+            <rect x="97" y="100" width="16" height="4" rx="2" fill="#172033"/>
+            <rect x="97" y="107" width="11" height="3.5" rx="1.75" fill="#CBD5E1"/>
+
+            <rect x="296" y="82" width="60" height="44" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+            <circle cx="316" cy="104" r="7" fill="#EAF6EF"/>
+            <path d="M312.8 104.2L315.1 106.5L319.4 101.8" stroke="#198754" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="329" y="100" width="16" height="4" rx="2" fill="#172033"/>
+            <rect x="329" y="107" width="11" height="3.5" rx="1.75" fill="#CBD5E1"/>
+
+            <rect x="78" y="188" width="60" height="44" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+            <rect x="92" y="203" width="32" height="4" rx="2" fill="#CBD5E1"/>
+            <rect x="92" y="212" width="22" height="4" rx="2" fill="#E2E8F0"/>
+
+            <rect x="282" y="188" width="60" height="44" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
+            <rect x="296" y="203" width="32" height="4" rx="2" fill="#CBD5E1"/>
+            <rect x="296" y="212" width="22" height="4" rx="2" fill="#E2E8F0"/>
+
+            <!-- Subtle bottom pulse line -->
+            <path d="M74 268 H162 L172 268 L181 254 L192 280 L204 248 L215 274 L224 268 H346" stroke="#CBD5E1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M172 268 L181 254 L192 280 L204 248 L215 274 L224 268" stroke="#C62828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="bc-min-section bc-min-section-alt">
+  <div class="container">
+    <div class="mb-4 pb-1">
+      <h2 class="bc-min-section-title mb-0">How It Works</h2>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="bc-min-step-card">
+          <span class="bc-min-step-num">01</span>
+          <h5 class="fw-semibold mb-2">Register</h5>
+          <p class="text-secondary small mb-0">Create your account and add your donor details in minutes.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="bc-min-step-card">
+          <span class="bc-min-step-num">02</span>
+          <h5 class="fw-semibold mb-2">Find Compatible Donors</h5>
+          <p class="text-secondary small mb-0">Search verified, available donors by blood group and city.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="bc-min-step-card">
+          <span class="bc-min-step-num">03</span>
+          <h5 class="fw-semibold mb-2">Connect with Donors</h5>
+          <p class="text-secondary small mb-0">Send a private request and coordinate donation safely.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY BLOODCONNECT (also serves #about anchor from navbar) -->
+<section id="about" class="bc-min-section bg-white">
+  <div id="why-choose" class="container">
+    <div class="mb-4 pb-1">
+      <h2 class="bc-min-section-title mb-0">Why BloodConnect</h2>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="bc-min-benefit-card">
+          <span class="bc-min-benefit-icon"><i class="bi bi-search"></i></span>
+          <h5 class="fw-semibold mb-2">Easy Donor Search</h5>
+          <p class="text-secondary small mb-0">Quickly find matching donors by blood group and location.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="bc-min-benefit-card">
+          <span class="bc-min-benefit-icon"><i class="bi bi-patch-check"></i></span>
+          <h5 class="fw-semibold mb-2">Verified Donor Profiles</h5>
+          <p class="text-secondary small mb-0">Admin-reviewed profiles help keep listings trustworthy.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="bc-min-benefit-card">
+          <span class="bc-min-benefit-icon"><i class="bi bi-shield-lock"></i></span>
+          <h5 class="fw-semibold mb-2">Privacy &amp; Secure Contact</h5>
+          <p class="text-secondary small mb-0">Contact details are shared only after donor consent.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

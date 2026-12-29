@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Donations – Admin Dashboard – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container">
+    {% include 'admin_dashboard/nav.html' with page_heading="Manage Donation History" %}
+
+    <!-- Add New Donation Record Form -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <h6 class="fw-bold mb-1"><i class="bi bi-plus-circle-fill text-danger me-2"></i>Record New Donation</h6>
+      <p class="xsmall text-muted mb-3">
+        Accepted contact requests are <strong>not</strong> counted as completed donations automatically. Record donations here once verified.
+      </p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label class="form-label xsmall fw-semibold mb-1">Donor</label>
+            {{ form.donor }}
+            {% for error in form.donor.errors %}<div class="text-danger xsmall">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label xsmall fw-semibold mb-1">Linked Blood Request (Optional)</label>
+            {{ form.blood_request }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label xsmall fw-semibold mb-1">Hospital / Centre</label>
+            {{ form.hospital_or_centre }}
+            {% for error in form.hospital_or_centre.errors %}<div class="text-danger xsmall">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label xsmall fw-semibold mb-1">Donation Date</label>
+            {{ form.donation_date }}
+            {% for error in form.donation_date.errors %}<div class="text-danger xsmall">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-2">
+            <label class="form-label xsmall fw-semibold mb-1">Units</label>
+            {{ form.units_donated }}
+            {% for error in form.units_donated.errors %}<div class="text-danger xsmall">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label xsmall fw-semibold mb-1">Status</label>
+            {{ form.status }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label xsmall fw-semibold mb-1">Notes</label>
+            {{ form.notes }}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-bc-primary btn-sm rounded-pill px-4 mt-3">
+          <i class="bi bi-save me-1"></i>Save Donation Record
+        </button>
+      </form>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-7">
+          <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search donor name or hospital/centre...">
+        </div>
+        <div class="col-md-3">
+          <select name="status" class="form-select form-select-sm">
+            <option value="">All Statuses</option>
+            {% for code, label in status_choices %}
+              <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+          <button type="submit" class="btn btn-bc-primary btn-sm rounded-pill px-3 flex-grow-1">Filter</button>
+          <a href="{% url 'admin_donations' %}" class="btn btn-light border btn-sm rounded-pill px-2">Clear</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Records Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-body p-0">
+        {% if donations %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Donor</th>
+                  <th>Group</th>
+                  <th>Date</th>
+                  <th>Hospital / Centre</th>
+                  <th>Units</th>
+                  <th>Status</th>
+                  <th class="text-end pe-4">Update</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for record in donations %}
+                <tr>
+                  <td class="ps-4 fw-semibold">{{ record.donor.full_name }}</td>
+                  <td><span class="badge bg-danger-subtle text-danger fw-bold">{{ record.blood_group }}</span></td>
+                  <td>{{ record.donation_date|date:"d M Y" }}</td>
+                  <td>{{ record.hospital_or_centre }}</td>
+                  <td>{{ record.units_donated }}</td>
+                  <td><span class="badge {{ record.status_badge_class }} rounded-pill">{{ record.status }}</span></td>
+                  <td class="text-end pe-4">
+                    <form method="post" action="{% url 'admin_donation_status' record.pk %}" class="d-inline-flex gap-1">
+                      {% csrf_token %}
+                      <select name="status" class="form-select form-select-sm" style="width: 120px;">
+                        {% for code, label in status_choices %}
+                          <option value="{{ code }}" {% if record.status == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-bc-outline btn-sm rounded-pill px-3">Save</button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-5 text-center text-secondary small">No donation records logged yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

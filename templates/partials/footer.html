@@ -1,0 +1,90 @@
+<!-- Shared Multi-Column Footer -->
+<footer class="bc-footer pt-5 pb-4 mt-auto">
+  <div class="container pt-2">
+    <div class="row g-4 g-lg-5 pb-5 border-bottom border-secondary border-opacity-25">
+      <!-- Brand & About -->
+      <div class="col-lg-4 col-md-6">
+        <a class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3" href="{% url 'home' %}">
+          <span class="bc-logo-mark d-inline-flex align-items-center justify-content-center" aria-hidden="true">
+            <svg width="18" height="22" viewBox="0 0 24 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 1C12 1 2 11.4 2 18C2 23.5228 6.47715 27 12 27C17.5228 27 22 23.5228 22 18C22 11.4 12 1 12 1Z" fill="white"/>
+              <path d="M11 14H13V17H16V19H13V22H11V19H8V17H11V14Z" fill="#C62828"/>
+            </svg>
+          </span>
+          <span class="fs-5 fw-bold text-white">Blood<span class="bc-footer-accent">Connect</span></span>
+        </a>
+        <p class="text-white-50 small pe-lg-3 mb-4" style="line-height: 1.7;">
+          BloodConnect is a community-focused Blood Donor Finder &amp; Management System designed to bridge the gap between voluntary blood donors and people in urgent need.
+        </p>
+        <div class="d-flex gap-2">
+          <a href="{% url 'home' %}" class="bc-social-link" aria-label="Website"><i class="bi bi-globe2"></i></a>
+          <a href="mailto:support@bloodconnect.example" class="bc-social-link" aria-label="Email"><i class="bi bi-envelope"></i></a>
+          <a href="tel:+919876543210" class="bc-social-link" aria-label="Phone"><i class="bi bi-telephone"></i></a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="col-lg-2 col-md-6 col-6">
+        <h6 class="bc-footer-heading">Quick Links</h6>
+        <ul class="list-unstyled bc-footer-links small mb-0">
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'home' %}#about">About Us</a></li>
+          <li><a href="{% url 'home' %}#how-it-works">How It Works</a></li>
+          <li><a href="{% url 'home' %}#why-choose">Why Choose Us</a></li>
+          <li><a href="{% url 'home' %}#blood-groups">Blood Groups</a></li>
+        </ul>
+      </div>
+
+      <!-- Donor Portal Links -->
+      <div class="col-lg-2 col-md-6 col-6">
+        <h6 class="bc-footer-heading">Donor Portal</h6>
+        <ul class="list-unstyled bc-footer-links small mb-0">
+          <li><a href="{% url 'donor_search' %}">Find Donors</a></li>
+          <li><a href="{% url 'donor_register' %}">Become a Donor</a></li>
+          <li><a href="{% url 'blood_request_create' %}">Request Blood</a></li>
+          <li><a href="{% url 'login' %}">Login</a></li>
+          <li><a href="{% url 'register' %}">Register</a></li>
+          <li><a href="#privacyPolicyModal" data-bs-toggle="modal">Privacy Policy</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact Card -->
+      <div class="col-lg-4 col-md-6">
+        <div class="bc-footer-card">
+          <h6 class="bc-footer-heading mb-3">Contact Information</h6>
+          <ul class="list-unstyled text-white-50 small mb-3">
+            <li class="d-flex gap-2 mb-2">
+              <i class="bi bi-geo-alt-fill text-danger mt-1"></i>
+              <span>New Delhi, India (Academic Minor Project Demo)</span>
+            </li>
+            <li class="d-flex gap-2 mb-2">
+              <i class="bi bi-envelope-fill text-danger mt-1"></i>
+              <a href="mailto:support@bloodconnect.example" class="text-white-50 text-decoration-none">support@bloodconnect.example</a>
+            </li>
+            <li class="d-flex gap-2 mb-2">
+              <i class="bi bi-telephone-fill text-danger mt-1"></i>
+              <a href="tel:+919876543210" class="text-white-50 text-decoration-none">+91 98765 43210</a>
+            </li>
+            <li class="d-flex gap-2">
+              <i class="bi bi-clock-fill text-danger mt-1"></i>
+              <span>Emergency Guidance: 24/7 Online</span>
+            </li>
+          </ul>
+          <a href="{% url 'blood_request_create' %}" class="btn btn-bc-primary btn-sm rounded-pill w-100 py-2">
+            Submit Blood Request
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Copyright Row -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-4 gap-2 small text-white-50">
+      <p class="mb-0">&copy; 2026 <strong class="text-white">BloodConnect</strong> – Blood Donor Finder &amp; Management System. All rights reserved.</p>
+      <div class="d-flex gap-3">
+        <a href="#privacyPolicyModal" class="text-white-50 text-decoration-none" data-bs-toggle="modal">Privacy Policy</a>
+        <span class="opacity-50">|</span>
+        <span>Built with Django &amp; Bootstrap 5</span>
+      </div>
+    </div>
+  </div>
+</footer>

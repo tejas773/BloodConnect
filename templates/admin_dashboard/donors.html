@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Donors – Admin Dashboard – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container">
+    {% include 'admin_dashboard/nav.html' with page_heading="Manage Donors" %}
+
+    <!-- Search & Filter Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label xsmall fw-semibold text-muted mb-1">Search Donors</label>
+          <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Name, city, state, or email...">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label xsmall fw-semibold text-muted mb-1">Blood Group</label>
+          <select name="blood_group" class="form-select form-select-sm">
+            <option value="">All</option>
+            {% for code, label in blood_groups %}
+              <option value="{{ code }}" {% if selected_blood_group == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label xsmall fw-semibold text-muted mb-1">Verification</label>
+          <select name="verified" class="form-select form-select-sm">
+            <option value="">All</option>
+            <option value="yes" {% if verified == 'yes' %}selected{% endif %}>Verified</option>
+            <option value="no" {% if verified == 'no' %}selected{% endif %}>Pending</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label xsmall fw-semibold text-muted mb-1">Availability</label>
+          <select name="availability" class="form-select form-select-sm">
+            <option value="">All</option>
+            <option value="active" {% if availability == 'active' %}selected{% endif %}>Active</option>
+            <option value="inactive" {% if availability == 'inactive' %}selected{% endif %}>Inactive</option>
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+          <button type="submit" class="btn btn-bc-primary btn-sm rounded-pill px-3 flex-grow-1">Filter</button>
+          <a href="{% url 'admin_donors' %}" class="btn btn-light border btn-sm rounded-pill px-2">Clear</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-body p-0">
+        {% if donors %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Donor</th>
+                  <th>Group</th>
+                  <th>Location</th>
+                  <th>Phone</th>
+                  <th>Verification</th>
+                  <th>Availability</th>
+                  <th class="text-end pe-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for donor in donors %}
+                <tr>
+                  <td class="ps-4">
+                    <div class="fw-semibold">{{ donor.full_name }}</div>
+                    <div class="xsmall text-muted">{{ donor.user.email }}</div>
+                  </td>
+                  <td><span class="badge bg-danger-subtle text-danger fw-bold">{{ donor.blood_group }}</span></td>
+                  <td>{{ donor.city }}, {{ donor.state }}</td>
+                  <td>{{ donor.phone_number }}</td>
+                  <td>
+                    {% if donor.is_verified %}
+                      <span class="badge bg-success rounded-pill">Verified</span>
+                    {% else %}
+                      <span class="badge bg-warning text-dark rounded-pill">Pending</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if donor.is_available %}
+                      <span class="badge bg-success-subtle text-success rounded-pill">Active</span>
+                    {% else %}
+                      <span class="badge bg-secondary-subtle text-secondary rounded-pill">Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end pe-4">
+                    <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                      <form method="post" action="{% url 'admin_donor_action' donor.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        {% if donor.is_verified %}
+                          <input type="hidden" name="action" value="unverify">
+                          <button type="submit" class="btn btn-outline-warning btn-sm rounded-pill px-3">Unverify</button>
+                        {% else %}
+                          <input type="hidden" name="action" value="verify">
+                          <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">Verify</button>
+                        {% endif %}
+                      </form>
+                      <form method="post" action="{% url 'admin_donor_action' donor.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        {% if donor.is_available %}
+                          <input type="hidden" name="action" value="deactivate">
+                          <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Deactivate</button>
+                        {% else %}
+                          <input type="hidden" name="action" value="activate">
+                          <button type="submit" class="btn btn-outline-success btn-sm rounded-pill px-3">Activate</button>
+                        {% endif %}
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-5 text-center text-secondary small">No donors matched your search criteria.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

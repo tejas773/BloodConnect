@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ donor.full_name }} ({{ donor.blood_group }}) – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <!-- Back Button -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <span class="bc-eyebrow mb-2">Public Donor Profile</span>
+            <h2 class="fw-bold mb-0">{{ donor.full_name }}</h2>
+          </div>
+          <a href="{% url 'donor_search' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i>Back to Search
+          </a>
+        </div>
+
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+          <!-- Profile Header Banner -->
+          <div class="bc-profile-banner p-4 p-md-5 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="bc-profile-blood-badge">{{ donor.blood_group }}</div>
+              <div>
+                <h4 class="fw-bold text-white mb-1">{{ donor.full_name }}</h4>
+                <div class="text-white-50">
+                  <i class="bi bi-geo-alt-fill me-1"></i>{{ donor.city }}, {{ donor.state }}
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge bg-success rounded-pill px-3 py-2">
+                <i class="bi bi-check-circle-fill me-1"></i>Available
+              </span>
+              <span class="badge bg-light text-primary rounded-pill px-3 py-2">
+                <i class="bi bi-patch-check-fill me-1"></i>Verified Donor
+              </span>
+            </div>
+          </div>
+
+          <!-- Public Details Grid -->
+          <div class="card-body p-4 p-md-5">
+            <div class="row g-3 mb-4">
+              <div class="col-sm-6">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Donor Name</div>
+                  <div class="fw-bold text-dark mt-1">{{ donor.full_name }}</div>
+                </div>
+              </div>
+
+              <div class="col-sm-6">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Blood Group</div>
+                  <div class="fw-bold fs-5 text-danger mt-1">{{ donor.blood_group }}</div>
+                </div>
+              </div>
+
+              <div class="col-sm-6">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">City</div>
+                  <div class="fw-semibold text-dark mt-1">{{ donor.city }}</div>
+                </div>
+              </div>
+
+              <div class="col-sm-6">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">State</div>
+                  <div class="fw-semibold text-dark mt-1">{{ donor.state }}</div>
+                </div>
+              </div>
+
+              <div class="col-sm-6">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Availability Status</div>
+                  <div class="fw-semibold text-success mt-1">
+                    <i class="bi bi-check-circle-fill me-1"></i>Currently Available
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-sm-6">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Verification Status</div>
+                  <div class="fw-semibold text-primary mt-1">
+                    <i class="bi bi-patch-check-fill me-1"></i>Verified by Admin
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Privacy Protection Box -->
+            <div class="alert alert-light border rounded-4 d-flex align-items-start gap-2 mb-4">
+              <i class="bi bi-shield-lock-fill text-danger mt-1 flex-shrink-0"></i>
+              <div class="small text-secondary">
+                <strong class="text-dark">Private Information Protected:</strong> For donor safety, personal phone numbers, email addresses, age, and donation history are hidden from public view. Use the Contact Request button to coordinate safely once the Blood Request module is live.
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'contact_request_create' donor.pk %}" class="btn btn-bc-primary rounded-pill px-4">
+                <i class="bi bi-send-fill me-1"></i>Send Contact Request
+              </a>
+              <a href="{% url 'donor_search' %}" class="btn btn-bc-outline rounded-pill px-4">
+                Browse More Donors
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
