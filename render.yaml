@@ -50,9 +50,11 @@ services:
         sync: false
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
         sync: false
-      # Production SMTP email configuration (fill in securely via Render Dashboard):
+      # Safe default without SMTP credentials (in-app notifications stay enabled).
+      # To enable real emails later, change EMAIL_BACKEND to
+      # django.core.mail.backends.smtp.EmailBackend and set the SMTP vars in Render Dashboard.
       - key: EMAIL_BACKEND
-        value: django.core.mail.backends.smtp.EmailBackend
+        value: donors.email_backends.DisabledEmailBackend
       - key: EMAIL_HOST
         sync: false
       - key: EMAIL_PORT

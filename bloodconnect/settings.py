@@ -254,9 +254,16 @@ if not DEBUG:
 
 
 # Email (configured via environment variables; never hardcode credentials)
+# Without SMTP credentials in production, outbound email is safely disabled via
+# donors.email_backends.DisabledEmailBackend while in-app notifications continue working.
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-_EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+_DEFAULT_EMAIL_BACKEND = (
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG
+    else 'donors.email_backends.DisabledEmailBackend'
+)
+_EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', _DEFAULT_EMAIL_BACKEND).strip() or _DEFAULT_EMAIL_BACKEND
 _EMAIL_HOST = os.environ.get('EMAIL_HOST', 'localhost')
 _EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 _EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes')
