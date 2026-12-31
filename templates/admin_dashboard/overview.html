@@ -38,7 +38,31 @@
         <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
           <div class="text-muted xsmall fw-semibold text-uppercase">Completed Requests</div>
           <div class="fw-bold fs-2 text-success mt-1">{{ completed_blood_requests }}</div>
-          <div class="xsmall text-muted">{{ total_completed_donations }} donations recorded</div>
+          <div class="xsmall text-muted">{{ total_verified_donations }} verified &bull; {{ pending_verification_donations }} pending review</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Organization Counts Row -->
+    <div class="row g-3 g-md-4 mb-4">
+      <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 d-flex flex-row justify-content-between align-items-center">
+          <div>
+            <div class="text-muted xsmall fw-semibold text-uppercase">Hospitals</div>
+            <div class="fw-bold fs-4 text-dark mt-1">{{ total_hospitals }}</div>
+            <div class="xsmall text-muted">{{ pending_hospitals }} pending approval</div>
+          </div>
+          <a href="{% url 'admin_organizations' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">Manage</a>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 d-flex flex-row justify-content-between align-items-center">
+          <div>
+            <div class="text-muted xsmall fw-semibold text-uppercase">Independent Licensed Blood Banks</div>
+            <div class="fw-bold fs-4 text-danger mt-1">{{ total_blood_banks }}</div>
+            <div class="xsmall text-muted">{{ pending_blood_banks }} pending approval</div>
+          </div>
+          <a href="{% url 'admin_organizations' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">Manage</a>
         </div>
       </div>
     </div>

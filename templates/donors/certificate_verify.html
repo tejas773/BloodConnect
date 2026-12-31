@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Donation Certificate – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-3">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <div class="text-center mb-4">
+          <span class="bc-eyebrow mb-2">Public Verification</span>
+          <h2 class="fw-bold mb-2">Verify Blood Donation Certificate</h2>
+          <p class="text-secondary small mb-0">
+            Enter a BloodConnect certificate number (e.g. <strong>BC-2026-000001</strong>) to confirm its authenticity.
+            Private donor contact and medical details are never shown.
+          </p>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+          <form method="get" action="{% url 'certificate_verify' %}" class="row g-2 align-items-center">
+            <div class="col-sm-8">
+              <label for="certificate_number" class="visually-hidden">Certificate Number</label>
+              <input
+                type="text"
+                id="certificate_number"
+                name="certificate_number"
+                value="{{ certificate_number }}"
+                maxlength="24"
+                class="form-control"
+                placeholder="Enter certificate number (e.g. BC-2026-000001)"
+                required
+              >
+            </div>
+            <div class="col-sm-4">
+              <button type="submit" class="btn btn-bc-primary rounded-pill w-100">
+                <i class="bi bi-patch-check me-1"></i>Verify
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {% if searched %}
+          {% if result %}
+            <div class="card border-0 shadow-sm rounded-4 p-4 border-top border-4 border-success">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 border-bottom">
+                <div>
+                  <div class="xsmall text-muted text-uppercase fw-semibold">Certificate Number</div>
+                  <h4 class="fw-bold text-dark mb-0">{{ result.certificate_number }}</h4>
+                </div>
+                <span class="badge bg-success rounded-pill fs-6 px-3 py-2">
+                  <i class="bi bi-check-circle-fill me-1"></i>{{ result.status }}
+                </span>
+              </div>
+
+              <div class="row g-3 small">
+                <div class="col-sm-6">
+                  <div class="text-muted">Donor Name (Masked)</div>
+                  <div class="fw-semibold">{{ result.masked_donor_name }}</div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="text-muted">Blood Group</div>
+                  <div class="fw-bold text-danger">{{ result.blood_group }}</div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="text-muted">Blood Component</div>
+                  <div class="fw-semibold">{{ result.blood_component }}</div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="text-muted">Donation Date</div>
+                  <div class="fw-semibold">{{ result.donation_date|date:"d M Y" }}</div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="text-muted">Issuing Organization</div>
+                  <div class="fw-semibold">{{ result.issuing_organization }}</div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="text-muted">Certificate Issued On</div>
+                  <div class="fw-semibold">{% if result.issued_at %}{{ result.issued_at|date:"d M Y" }}{% else %}—{% endif %}</div>
+                </div>
+              </div>
+
+              <div class="alert alert-light border rounded-3 xsmall text-muted mt-4 mb-0">
+                <i class="bi bi-shield-check text-danger me-1"></i>
+                Privacy notice: Personal contact details, addresses, medical history, and PDF downloads are restricted to authorized users only. This verification confirms a recorded donation and does not certify medical eligibility for future donations.
+              </div>
+            </div>
+          {% else %}
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+              <span class="bc-icon-circle mx-auto mb-3">
+                <i class="bi bi-x-circle text-danger"></i>
+              </span>
+              <h5 class="fw-bold mb-1">Certificate Not Found or Invalid</h5>
+              <p class="text-secondary small mb-0">
+                No valid verified donation certificate matches <strong>{{ certificate_number }}</strong>. Please check the number and try again.
+              </p>
+            </div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

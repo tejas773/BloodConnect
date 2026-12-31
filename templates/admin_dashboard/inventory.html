@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Monitor Blood Inventory – Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container">
+    {% include 'admin_dashboard/nav.html' with page_heading="Blood Inventory Monitoring" %}
+
+    <div class="alert alert-warning rounded-4 small mb-4">
+      <i class="bi bi-shield-exclamation me-1"></i>
+      Super-admin read-only monitor of self-reported blood bank inventory. Suitability and compatibility must always be confirmed by authorized blood bank staff.
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Total Active Units</div>
+          <div class="fw-bold fs-3 text-danger">{{ total_available_units }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Low Stock Batches</div>
+          <div class="fw-bold fs-3 text-warning">{{ low_stock_entries_count }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Expired Entries</div>
+          <div class="fw-bold fs-3 text-dark">{{ expired_entries_count }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Last Updated</div>
+          <div class="fw-semibold small mt-1">{% if last_updated_at %}{{ last_updated_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Blood Bank</label>
+          <select name="blood_bank" class="form-select">
+            <option value="">All Blood Banks</option>
+            {% for bb in blood_banks %}
+              <option value="{{ bb.pk }}" {% if selected_blood_bank == bb.pk|stringformat:"s" %}selected{% endif %}>{{ bb.blood_bank_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold mb-1">Blood Group</label>
+          <select name="blood_group" class="form-select">
+            <option value="">All Groups</option>
+            {% for val, label in blood_groups %}
+              <option value="{{ val }}" {% if selected_group == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold mb-1">Component</label>
+          <select name="blood_component" class="form-select">
+            <option value="">All Components</option>
+            {% for val, label in components %}
+              <option value="{{ val }}" {% if selected_component == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-bc-primary rounded-pill flex-grow-1">Filter</button>
+          <a href="{% url 'admin_inventory' %}" class="btn btn-light border rounded-pill">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- All Blood Bank Inventory Records -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+      <div class="card-header bg-white border-bottom p-4">
+        <h5 class="fw-bold mb-0">Inventory Records ({{ items|length }})</h5>
+      </div>
+      <div class="card-body p-0">
+        {% if items %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Blood Bank</th>
+                  <th>Group / Component</th>
+                  <th>Units</th>
+                  <th>Expiry</th>
+                  <th>Status</th>
+                  <th class="pe-4">Last Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in items %}
+                <tr>
+                  <td class="ps-4 fw-semibold">{{ item.blood_bank.blood_bank_name }}</td>
+                  <td><span class="badge bg-danger-subtle text-danger">{{ item.blood_group }}</span> {{ item.blood_component }}</td>
+                  <td class="fw-bold">{{ item.available_units }}</td>
+                  <td>{{ item.expiry_date|date:"d M Y" }}</td>
+                  <td><span class="badge {{ item.status_badge_class }} rounded-pill">{{ item.effective_status }}</span></td>
+                  <td class="pe-4 xsmall text-muted">{{ item.updated_at|date:"d M Y, h:i A" }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted small">No inventory records found.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent Transaction Logs -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-header bg-white border-bottom p-4">
+        <h5 class="fw-bold mb-0">Recent Audit Logs</h5>
+      </div>
+      <div class="card-body p-0">
+        {% if logs %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Time</th>
+                  <th>Blood Bank</th>
+                  <th>Action</th>
+                  <th>Group / Component</th>
+                  <th>Change</th>
+                  <th class="pe-4">Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in logs %}
+                <tr>
+                  <td class="ps-4 xsmall text-muted">{{ log.created_at|date:"d M Y, h:i A" }}</td>
+                  <td class="fw-semibold">{{ log.blood_bank.blood_bank_name }}</td>
+                  <td>{{ log.action }}</td>
+                  <td>{{ log.blood_group }} {{ log.blood_component }}</td>
+                  <td>{{ log.previous_units }} &rarr; {{ log.new_units }} ({{ log.units_changed|stringformat:"+d" }})</td>
+                  <td class="pe-4">{{ log.reason|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted small">No audit log entries yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

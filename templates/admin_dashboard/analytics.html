@@ -1,0 +1,438 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Analytics Dashboard – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container">
+    {% include 'admin_dashboard/nav.html' with page_heading="System Analytics Dashboard" %}
+
+    <!-- Date Range Filter & CSV Export Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label for="period" class="form-label small fw-semibold mb-1">Date Range</label>
+          <select id="period" name="period" class="form-select">
+            <option value="7d" {% if period == '7d' %}selected{% endif %}>Last 7 Days</option>
+            <option value="30d" {% if period == '30d' %}selected{% endif %}>Last 30 Days</option>
+            <option value="6m" {% if period == '6m' %}selected{% endif %}>Last 6 Months</option>
+            <option value="12m" {% if period == '12m' %}selected{% endif %}>Last 12 Months</option>
+            <option value="custom" {% if period == 'custom' %}selected{% endif %}>Custom Range</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="start" class="form-label small fw-semibold mb-1">Start Date</label>
+          <input id="start" type="date" name="start" value="{{ start_date|date:'Y-m-d' }}" class="form-control">
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="end" class="form-label small fw-semibold mb-1">End Date</label>
+          <input id="end" type="date" name="end" value="{{ end_date|date:'Y-m-d' }}" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-bc-primary rounded-pill w-100">Apply Filter</button>
+        </div>
+        <div class="col-md-3">
+          <div class="dropdown">
+            <button class="btn btn-bc-outline rounded-pill w-100 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-download me-1"></i>Export CSV
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end rounded-4 shadow-sm w-100">
+              <li><a class="dropdown-item small" href="{% url 'admin_analytics_export' %}?report=summary&amp;period={{ period }}&amp;start={{ start_date|date:'Y-m-d' }}&amp;end={{ end_date|date:'Y-m-d' }}">Summary KPIs</a></li>
+              <li><a class="dropdown-item small" href="{% url 'admin_analytics_export' %}?report=blood_groups&amp;period={{ period }}&amp;start={{ start_date|date:'Y-m-d' }}&amp;end={{ end_date|date:'Y-m-d' }}">Blood Group Analytics</a></li>
+              <li><a class="dropdown-item small" href="{% url 'admin_analytics_export' %}?report=monthly&amp;period={{ period }}&amp;start={{ start_date|date:'Y-m-d' }}&amp;end={{ end_date|date:'Y-m-d' }}">Monthly Trends</a></li>
+              <li><a class="dropdown-item small" href="{% url 'admin_analytics_export' %}?report=inventory&amp;period={{ period }}&amp;start={{ start_date|date:'Y-m-d' }}&amp;end={{ end_date|date:'Y-m-d' }}">Blood Inventory</a></li>
+              <li><a class="dropdown-item small" href="{% url 'admin_analytics_export' %}?report=cities&amp;period={{ period }}&amp;start={{ start_date|date:'Y-m-d' }}&amp;end={{ end_date|date:'Y-m-d' }}">City-wise Demand</a></li>
+              <li><a class="dropdown-item small" href="{% url 'admin_analytics_export' %}?report=organizations&amp;period={{ period }}&amp;start={{ start_date|date:'Y-m-d' }}&amp;end={{ end_date|date:'Y-m-d' }}">Organization Donations</a></li>
+            </ul>
+          </div>
+        </div>
+      </form>
+      <div class="xsmall text-muted mt-2">
+        Active range for trend, request, and org tables: <strong>{{ range_label }}</strong>.
+        Top summary KPIs reflect live system-wide totals from PostgreSQL/DB records. Exports contain aggregate counts only (no PII or medical data).
+      </div>
+    </div>
+
+    <!-- 1. Main Real-Time Statistics Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bc-stat-card">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Total Users</div>
+          <div class="fw-bold fs-3 text-dark mt-1">{{ summary.total_users }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bc-stat-card">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Donors</div>
+          <div class="fw-bold fs-3 text-danger mt-1">{{ summary.total_donors }}</div>
+          <div class="xsmall text-muted">{{ summary.verified_donors }} verified</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bc-stat-card">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Donor Availability</div>
+          <div class="fw-bold fs-3 text-success mt-1">{{ summary.available_donors }}</div>
+          <div class="xsmall text-muted">{{ summary.unavailable_donors }} unavailable</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bc-stat-card">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Blood Requests</div>
+          <div class="fw-bold fs-3 text-dark mt-1">{{ summary.total_blood_requests }}</div>
+          <div class="xsmall text-muted">{{ summary.pending_blood_requests }} pending</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bc-stat-card">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Fulfilled / Cancel</div>
+          <div class="fw-bold fs-3 text-success mt-1">{{ summary.fulfilled_blood_requests }} / <span class="text-secondary">{{ summary.cancelled_blood_requests }}</span></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bc-stat-card">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Verified Donations</div>
+          <div class="fw-bold fs-3 text-danger mt-1">{{ summary.total_verified_donations }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Organizations & Urgency Strip -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="xsmall text-muted text-uppercase fw-semibold mb-1">Hospitals</div>
+          <div class="fw-bold fs-4 text-dark">{{ summary.total_hospitals }} total</div>
+          <div class="small text-secondary">{{ summary.approved_hospitals }} approved &bull; {{ summary.pending_hospitals }} pending approval</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="xsmall text-muted text-uppercase fw-semibold mb-1">Licensed Blood Banks</div>
+          <div class="fw-bold fs-4 text-danger">{{ summary.total_blood_banks }} total</div>
+          <div class="small text-secondary">{{ summary.approved_blood_banks }} approved &bull; {{ summary.pending_blood_banks }} pending approval</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="xsmall text-muted text-uppercase fw-semibold mb-1">Request Urgency ({{ range_label }})</div>
+          <div class="d-flex flex-wrap gap-2 mt-1">
+            <span class="badge bg-danger rounded-pill px-3 py-2">Emergency: {{ request_stats.emergency }}</span>
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-2">Urgent: {{ request_stats.urgent }}</span>
+            <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-2">Normal: {{ request_stats.normal }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Grid (Real DB Series Only) -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <h6 class="fw-bold mb-3">Donor Distribution by Blood Group</h6>
+          <div style="height: 260px;"><canvas id="donorDistChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <h6 class="fw-bold mb-3">Blood Group Demand ({{ range_label }})</h6>
+          <div style="height: 260px;"><canvas id="bloodDemandChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <h6 class="fw-bold mb-3">Monthly Requests &amp; Fulfilled</h6>
+          <div style="height: 260px;"><canvas id="monthlyRequestsChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <h6 class="fw-bold mb-3">Monthly Verified Donations &amp; New Donors</h6>
+          <div style="height: 260px;"><canvas id="monthlyDonationsChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <h6 class="fw-bold mb-3">Request Status Distribution ({{ range_label }})</h6>
+          <div style="height: 260px;"><canvas id="statusDistChart"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <h6 class="fw-bold mb-3">Approved Inventory by Blood Group (Non-Expired)</h6>
+          <div style="height: 260px;"><canvas id="inventoryDistChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blood Group Analytics Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+      <div class="card-header bg-white border-bottom p-4">
+        <h5 class="fw-bold mb-0"><i class="bi bi-droplet-fill text-danger me-2"></i>Blood Group Analytics</h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Blood Group</th>
+                <th>Total Donors</th>
+                <th>Available Donors</th>
+                <th>Pending Requests</th>
+                <th>Range Demand</th>
+                <th class="pe-4">Approved Stock Units</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in blood_group_rows %}
+              <tr>
+                <td class="ps-4"><span class="badge bg-danger-subtle text-danger fw-bold fs-6">{{ row.blood_group }}</span></td>
+                <td class="fw-semibold">{{ row.total_donors }}</td>
+                <td class="text-success fw-semibold">{{ row.available_donors }}</td>
+                <td class="text-warning-emphasis fw-semibold">{{ row.pending_requests }}</td>
+                <td>{{ row.demand_requests }}</td>
+                <td class="pe-4 fw-bold">{{ row.inventory_units }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blood Inventory Summary -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Approved Active Stock</div>
+          <div class="fw-bold fs-3 text-danger">{{ inventory_summary.total_available_stock }}</div>
+          <div class="xsmall text-muted">Units (non-expired only)</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Low Stock Batches</div>
+          <div class="fw-bold fs-3 text-warning">{{ inventory_summary.low_stock_entries }}</div>
+          <div class="xsmall text-muted">&le; {{ inventory_summary.low_stock_threshold }} units</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Expired Stock</div>
+          <div class="fw-bold fs-3 text-dark">{{ inventory_summary.expired_stock_entries }}</div>
+          <div class="xsmall text-muted">{{ inventory_summary.expired_stock_units }} expired units excluded</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+          <div class="xsmall text-muted text-uppercase fw-semibold">Out-of-Stock Categories</div>
+          <div class="fw-bold fs-3 text-secondary">{{ inventory_summary.out_of_stock_count }}</div>
+          <div class="xsmall text-muted">Of 32 group/component pairs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Component-wise Stock Breakdown -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <h6 class="fw-bold mb-3">Approved Inventory by Component</h6>
+      <div class="row g-3">
+        {% for comp in inventory_by_component %}
+        <div class="col-6 col-md-3">
+          <div class="border rounded-3 p-3 bg-light text-center">
+            <div class="small text-muted fw-semibold">{{ comp.component }}</div>
+            <div class="fw-bold fs-4 text-dark">{{ comp.units }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Paginated Tables: City-wise Demand & Organization Donations -->
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+          <div class="card-header bg-white border-bottom p-4">
+            <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt-fill text-danger me-2"></i>City-wise Blood Demand</h5>
+          </div>
+          <div class="card-body p-0">
+            {% if city_demand_page %}
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle small mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-4">City / State</th>
+                      <th>Total</th>
+                      <th>Pending</th>
+                      <th>Fulfilled</th>
+                      <th class="pe-4">Emergency</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in city_demand_page %}
+                    <tr>
+                      <td class="ps-4 fw-semibold">{{ row.city }}, <span class="text-muted fw-normal">{{ row.state }}</span></td>
+                      <td>{{ row.total_requests }}</td>
+                      <td>{{ row.pending_requests }}</td>
+                      <td class="text-success">{{ row.fulfilled_requests }}</td>
+                      <td class="pe-4 text-danger fw-semibold">{{ row.emergency_requests }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% if city_demand_page.has_other_pages %}
+                <div class="p-3 border-top d-flex justify-content-between align-items-center xsmall">
+                  <span>Page {{ city_demand_page.number }} of {{ city_demand_page.paginator.num_pages }}</span>
+                  <div class="d-flex gap-1">
+                    {% if city_demand_page.has_previous %}
+                      <a class="btn btn-light border btn-sm" href="?{% if filter_query %}{{ filter_query }}&{% endif %}city_page={{ city_demand_page.previous_page_number }}">Prev</a>
+                    {% endif %}
+                    {% if city_demand_page.has_next %}
+                      <a class="btn btn-light border btn-sm" href="?{% if filter_query %}{{ filter_query }}&{% endif %}city_page={{ city_demand_page.next_page_number }}">Next</a>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endif %}
+            {% else %}
+              <div class="p-4 text-center text-muted small">No blood requests in the selected date range.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+          <div class="card-header bg-white border-bottom p-4">
+            <h5 class="fw-bold mb-0"><i class="bi bi-building text-danger me-2"></i>Organization-wise Donations</h5>
+          </div>
+          <div class="card-body p-0">
+            {% if org_donations_page %}
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle small mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-4">Organization</th>
+                      <th>Total</th>
+                      <th>Verified</th>
+                      <th>Pending</th>
+                      <th class="pe-4">Units</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in org_donations_page %}
+                    <tr>
+                      <td class="ps-4 fw-semibold">{{ row.hospital_or_centre }}</td>
+                      <td>{{ row.total_records }}</td>
+                      <td class="text-success fw-semibold">{{ row.verified_records }}</td>
+                      <td>{{ row.pending_records }}</td>
+                      <td class="pe-4 fw-bold">{{ row.verified_units|default:0 }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% if org_donations_page.has_other_pages %}
+                <div class="p-3 border-top d-flex justify-content-between align-items-center xsmall">
+                  <span>Page {{ org_donations_page.number }} of {{ org_donations_page.paginator.num_pages }}</span>
+                  <div class="d-flex gap-1">
+                    {% if org_donations_page.has_previous %}
+                      <a class="btn btn-light border btn-sm" href="?{% if filter_query %}{{ filter_query }}&{% endif %}org_page={{ org_donations_page.previous_page_number }}">Prev</a>
+                    {% endif %}
+                    {% if org_donations_page.has_next %}
+                      <a class="btn btn-light border btn-sm" href="?{% if filter_query %}{{ filter_query }}&{% endif %}org_page={{ org_donations_page.next_page_number }}">Next</a>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endif %}
+            {% else %}
+              <div class="p-4 text-center text-muted small">No donation records in the selected date range.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{ chart_data|json_script:"bc-analytics-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script>
+  (function () {
+    const el = document.getElementById('bc-analytics-data');
+    if (!el || typeof Chart === 'undefined') return;
+    const data = JSON.parse(el.textContent);
+    const baseOpts = { responsive: true, maintainAspectRatio: false, animation: false };
+
+    new Chart(document.getElementById('donorDistChart'), {
+      type: 'bar',
+      data: {
+        labels: data.bloodGroups,
+        datasets: [
+          { label: 'Total Donors', data: data.donorsByGroup, backgroundColor: '#C62828' },
+          { label: 'Available Donors', data: data.availableDonorsByGroup, backgroundColor: '#198754' },
+        ],
+      },
+      options: { ...baseOpts, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+    });
+
+    new Chart(document.getElementById('bloodDemandChart'), {
+      type: 'bar',
+      data: {
+        labels: data.bloodGroups,
+        datasets: [
+          { label: 'Range Demand', data: data.demandByGroup, backgroundColor: '#8E1B1B' },
+          { label: 'Pending (Current)', data: data.pendingByGroup, backgroundColor: '#F59E0B' },
+        ],
+      },
+      options: { ...baseOpts, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+    });
+
+    new Chart(document.getElementById('monthlyRequestsChart'), {
+      type: 'line',
+      data: {
+        labels: data.monthlyLabels,
+        datasets: [
+          { label: 'Blood Requests', data: data.monthlyRequests, borderColor: '#C62828', backgroundColor: '#FDECEC', tension: 0.2 },
+          { label: 'Fulfilled Requests', data: data.monthlyFulfilled, borderColor: '#198754', backgroundColor: '#E8F5E9', tension: 0.2 },
+        ],
+      },
+      options: { ...baseOpts, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+    });
+
+    new Chart(document.getElementById('monthlyDonationsChart'), {
+      type: 'line',
+      data: {
+        labels: data.monthlyLabels,
+        datasets: [
+          { label: 'Verified Donations', data: data.monthlyDonations, borderColor: '#8E1B1B', backgroundColor: '#FDECEC', tension: 0.2 },
+          { label: 'New Donors', data: data.monthlyDonors, borderColor: '#172033', backgroundColor: '#E2E8F0', tension: 0.2 },
+        ],
+      },
+      options: { ...baseOpts, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+    });
+
+    new Chart(document.getElementById('statusDistChart'), {
+      type: 'doughnut',
+      data: {
+        labels: data.statusLabels,
+        datasets: [{
+          data: data.statusCounts,
+          backgroundColor: ['#F59E0B', '#0D6EFD', '#198754', '#C62828', '#6C757D'],
+        }],
+      },
+      options: baseOpts,
+    });
+
+    new Chart(document.getElementById('inventoryDistChart'), {
+      type: 'bar',
+      data: {
+        labels: data.bloodGroups,
+        datasets: [{ label: 'Active Approved Units', data: data.inventoryByGroup, backgroundColor: '#C62828' }],
+      },
+      options: { ...baseOpts, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+    });
+  })();
+</script>
+{% endblock %}

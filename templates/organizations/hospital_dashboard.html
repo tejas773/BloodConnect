@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Dashboard – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <span class="bc-eyebrow mb-2"><i class="bi bi-hospital me-1"></i>Approved Hospital Dashboard</span>
+        <h2 class="fw-bold mb-1">{{ hospital.hospital_name }}</h2>
+        <p class="text-secondary small mb-0">
+          {{ hospital.hospital_type }} Hospital &bull; Reg. No: <strong>{{ hospital.registration_number }}</strong> &bull; {{ hospital.city }}, {{ hospital.state }}
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'blood_request_create' %}" class="btn btn-bc-primary btn-sm rounded-pill px-3">
+          <i class="bi bi-plus-circle me-1"></i>New Blood Request
+        </a>
+        <a href="{% url 'donor_search' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+          <i class="bi bi-search-heart me-1"></i>Find Donors
+        </a>
+        <a href="{% url 'hospital_profile_manage' %}" class="btn btn-light border btn-sm rounded-pill px-3">
+          <i class="bi bi-pencil-square me-1"></i>Manage Profile
+        </a>
+      </div>
+    </div>
+
+    <!-- Statistics Cards (Real Database Counts Only) -->
+    <div class="row g-3 g-md-4 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
+          <div class="text-muted xsmall fw-semibold text-uppercase">Total Blood Requests</div>
+          <div class="fw-bold fs-2 text-dark mt-1">{{ total_requests }}</div>
+          <div class="xsmall text-muted">Submitted by this hospital</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
+          <div class="text-muted xsmall fw-semibold text-uppercase">Pending Requests</div>
+          <div class="fw-bold fs-2 text-warning mt-1">{{ pending_requests }}</div>
+          <div class="xsmall text-muted">{{ accepted_requests }} accepted</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
+          <div class="text-muted xsmall fw-semibold text-uppercase">Completed Requests</div>
+          <div class="fw-bold fs-2 text-success mt-1">{{ completed_requests }}</div>
+          <div class="xsmall text-muted">{{ cancelled_requests }} cancelled</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
+          <div class="text-muted xsmall fw-semibold text-uppercase">Donor Coordination</div>
+          <div class="fw-bold fs-2 text-danger mt-1">{{ total_contact_requests }}</div>
+          <div class="xsmall text-muted">{{ accepted_contact_requests }} accepted &bull; {{ pending_contact_requests }} pending</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Organization Profile Overview -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-building-check text-danger me-2"></i>Organization Profile Overview</h5>
+        <span class="badge bg-success rounded-pill px-3 py-2">Approved</span>
+      </div>
+      <div class="row g-3 small">
+        <div class="col-sm-6 col-lg-3">
+          <div class="text-muted">Hospital Type</div>
+          <div class="fw-semibold">{{ hospital.hospital_type }}</div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="text-muted">Authorized Representative</div>
+          <div class="fw-semibold">{{ hospital.authorized_representative }}</div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="text-muted">Official Email</div>
+          <div class="fw-semibold">{{ hospital.official_email }}</div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="text-muted">Contact Number</div>
+          <div class="fw-semibold">{{ hospital.contact_number }}</div>
+        </div>
+      </div>
+      <div class="xsmall text-muted mt-3 pt-2 border-top">
+        <i class="bi bi-info-circle text-danger me-1"></i>
+        Hospital registration is separate from independent licensed blood bank registration. Only this hospital's own submitted records appear below.
+      </div>
+    </div>
+
+    <!-- Blood Request Management -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+      <div class="card-header bg-white border-bottom p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h5 class="fw-bold mb-0"><i class="bi bi-clipboard2-pulse-fill text-danger me-2"></i>Blood Request Management</h5>
+        <form method="get" class="d-flex align-items-center gap-2">
+          <select name="status" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            {% for val, label in status_choices %}
+              <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          {% if selected_status %}
+            <a href="{% url 'hospital_dashboard' %}" class="btn btn-light border btn-sm rounded-pill">Clear</a>
+          {% endif %}
+        </form>
+      </div>
+      <div class="card-body p-0">
+        {% if blood_requests %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Request ID</th>
+                  <th>Patient</th>
+                  <th>Group / Component</th>
+                  <th>Units</th>
+                  <th>Urgency</th>
+                  <th>Required Date</th>
+                  <th>Status</th>
+                  <th class="text-end pe-4">Update Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for req in blood_requests %}
+                <tr>
+                  <td class="ps-4 fw-semibold">
+                    <a href="{% url 'blood_request_detail' req.pk %}" class="text-decoration-none text-dark">{{ req.request_id }}</a>
+                  </td>
+                  <td>{{ req.patient_name }}</td>
+                  <td>
+                    <span class="badge bg-danger-subtle text-danger fw-bold">{{ req.blood_group }}</span>
+                    <div class="xsmall text-muted">{{ req.blood_component }}</div>
+                  </td>
+                  <td>{{ req.units_required }}</td>
+                  <td><span class="badge {{ req.urgency_badge_class }} rounded-pill">{{ req.urgency }}</span></td>
+                  <td>{{ req.required_date|date:"d M Y" }}</td>
+                  <td><span class="badge {{ req.status_badge_class }} rounded-pill">{{ req.status }}</span></td>
+                  <td class="text-end pe-4">
+                    <form method="post" action="{% url 'hospital_request_status' req.pk %}" class="d-inline-flex gap-1 align-items-center">
+                      {% csrf_token %}
+                      <select name="status" class="form-select form-select-sm" style="width: 120px;">
+                        {% for val, label in status_choices %}
+                          <option value="{{ val }}" {% if req.status == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-bc-outline btn-sm rounded-pill px-3">Save</button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-5 text-center text-muted small">
+            No blood requests found for this hospital yet.
+            <div class="mt-2">
+              <a href="{% url 'blood_request_create' %}" class="btn btn-bc-primary btn-sm rounded-pill px-4">Create Blood Request</a>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Donor Coordination -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+      <div class="card-header bg-white border-bottom p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h5 class="fw-bold mb-0"><i class="bi bi-people-fill text-danger me-2"></i>Donor Coordination</h5>
+          <div class="xsmall text-muted">Donor phone/email remain private until a donor explicitly accepts the contact request.</div>
+        </div>
+        <a href="{% url 'donor_search' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">Coordinate With Donors</a>
+      </div>
+      <div class="card-body p-0">
+        {% if contact_requests %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Request ID</th>
+                  <th>Donor</th>
+                  <th>Group</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th class="text-end pe-4">Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for cr in contact_requests %}
+                <tr>
+                  <td class="ps-4 fw-semibold">{{ cr.request_id }}</td>
+                  <td>{{ cr.donor.full_name }}</td>
+                  <td><span class="badge bg-danger-subtle text-danger">{{ cr.required_blood_group }}</span></td>
+                  <td>{{ cr.donor.city }}, {{ cr.donor.state }}</td>
+                  <td><span class="badge {{ cr.status_badge_class }} rounded-pill">{{ cr.status }}</span></td>
+                  <td class="text-end pe-4">
+                    <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                      {% if cr.status == 'Accepted' %}
+                        <a href="?contact_request={{ cr.pk }}#record-donation-card" class="btn btn-success btn-sm rounded-pill px-3">
+                          <i class="bi bi-journal-plus me-1"></i>Record Donation
+                        </a>
+                      {% endif %}
+                      <a href="{% url 'contact_request_detail' cr.pk %}" class="btn btn-light border btn-sm rounded-pill px-3">View</a>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted small">
+            No donor contact requests sent yet. Use <strong>Find Donors</strong> to coordinate with verified, available donors.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Hospital Donation Recording & Verification -->
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100" id="record-donation-card">
+          <h5 class="fw-bold mb-3"><i class="bi bi-journal-plus text-danger me-2"></i>Record Donation</h5>
+          {% if prefilled_contact_request %}
+            <div class="alert alert-info rounded-3 py-2 small mb-3">
+              Prefilled from accepted request <strong>{{ prefilled_contact_request.request_id }}</strong>. Confirm actual donation details before saving — nothing is created automatically.
+            </div>
+          {% endif %}
+          <form method="post" action="{% url 'hospital_donation_create' %}" novalidate>
+            {% csrf_token %}
+            <div class="mb-2">{{ donation_form.donor.label_tag }}{{ donation_form.donor }}</div>
+            <div class="mb-2">{{ donation_form.blood_component.label_tag }}{{ donation_form.blood_component }}</div>
+            <div class="mb-2">{{ donation_form.blood_request.label_tag }}{{ donation_form.blood_request }}</div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">{{ donation_form.donation_date.label_tag }}{{ donation_form.donation_date }}</div>
+              <div class="col-6">{{ donation_form.units_donated.label_tag }}{{ donation_form.units_donated }}</div>
+            </div>
+            <div class="mb-2">{{ donation_form.status.label_tag }}{{ donation_form.status }}</div>
+            <div class="mb-3">{{ donation_form.notes.label_tag }}{{ donation_form.notes }}</div>
+            <button type="submit" class="btn btn-bc-primary btn-sm rounded-pill px-4 w-100">Save Donation (Pending Verification)</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+          <div class="card-header bg-white border-bottom p-4">
+            <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-danger me-2"></i>Recorded Donations</h5>
+          </div>
+          <div class="card-body p-0">
+            {% if hospital_donations %}
+              <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-4">Donor</th>
+                      <th>Component / Date</th>
+                      <th>Units</th>
+                      <th>Status</th>
+                      <th>Verification</th>
+                      <th class="text-end pe-4">Verify</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for rec in hospital_donations %}
+                    <tr>
+                      <td class="ps-4 fw-semibold">{{ rec.donor.full_name }}</td>
+                      <td>{{ rec.blood_component }}<div class="xsmall text-muted">{{ rec.donation_date|date:"d M Y" }}</div></td>
+                      <td>{{ rec.units_donated }}</td>
+                      <td><span class="badge {{ rec.status_badge_class }} rounded-pill">{{ rec.status }}</span></td>
+                      <td><span class="badge {{ rec.verification_badge_class }} rounded-pill">{{ rec.verification_status }}</span></td>
+                      <td class="text-end pe-4">
+                        <div class="d-inline-flex gap-1">
+                          {% if rec.verification_status != 'Verified' and rec.status != 'Cancelled' %}
+                            <form method="post" action="{% url 'hospital_donation_verify' rec.pk %}" class="d-inline">
+                              {% csrf_token %}<input type="hidden" name="action" value="verify">
+                              <button type="submit" class="btn btn-success btn-sm rounded-pill px-2">Verify</button>
+                            </form>
+                          {% endif %}
+                          {% if rec.verification_status != 'Rejected' %}
+                            <form method="post" action="{% url 'hospital_donation_verify' rec.pk %}" class="d-inline">
+                              {% csrf_token %}<input type="hidden" name="action" value="reject">
+                              <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-2">Reject</button>
+                            </form>
+                          {% endif %}
+                          {% if rec.verification_status == 'Verified' and rec.status != 'Cancelled' %}
+                            <a href="{% url 'donation_certificate_download' rec.pk %}" class="btn btn-bc-outline btn-sm rounded-pill px-2">
+                              <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                            </a>
+                          {% endif %}
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="p-4 text-center text-muted small">No donations recorded by this hospital yet.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

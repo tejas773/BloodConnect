@@ -25,6 +25,9 @@
         <a href="{% url 'profile_manage' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
           <i class="bi bi-gear me-1"></i>Account Settings
         </a>
+        <a href="{% url 'organizations_portal' %}" class="btn btn-light border btn-sm rounded-pill px-3">
+          <i class="bi bi-building me-1 text-danger"></i>Organizations
+        </a>
         {% if donor_profile %}
           <a href="{% url 'donor_profile' %}" class="btn btn-bc-primary btn-sm rounded-pill px-3">
             <i class="bi bi-droplet-fill me-1"></i>View Donor Profile
@@ -38,6 +41,15 @@
     </div>
 
     <!-- Summary Cards -->
+    {% if unread_notifications_count %}
+      <div class="alert alert-danger rounded-4 d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4" role="alert">
+        <div class="small">
+          <i class="bi bi-bell-fill me-1"></i>
+          You have <strong>{{ unread_notifications_count }}</strong> unread notification{{ unread_notifications_count|pluralize }} / alert{{ unread_notifications_count|pluralize }}.
+        </div>
+        <a href="{% url 'notifications_list' %}?filter=unread" class="btn btn-sm btn-danger rounded-pill px-3">View Notifications</a>
+      </div>
+    {% endif %}
     <div class="row g-4 mb-4">
       <div class="col-md-4">
         <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bc-stat-card">
@@ -212,6 +224,41 @@
 
     <!-- Received Contact Requests (Donor Response System) -->
     {% if donor_profile %}
+      <!-- Donation Summary & Reminder Preferences -->
+      <div class="card border-0 shadow-sm rounded-4 p-4 mt-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+          <div>
+            <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-danger me-2"></i>Donation History &amp; Reminders</h5>
+            <div class="xsmall text-muted">Reminders are informational only ({{ reminder_interval_days }}-day interval); medical staff confirm final eligibility.</div>
+          </div>
+          <a href="{% url 'donation_history' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">View Full History</a>
+        </div>
+        <div class="row g-3 small align-items-center">
+          <div class="col-6 col-md-3">
+            <div class="text-muted">Verified Donations</div>
+            <div class="fw-bold fs-5 text-success">{{ total_verified_donations }}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">Last Verified Date</div>
+            <div class="fw-semibold">{% if last_verified_donation_date %}{{ last_verified_donation_date|date:"d M Y" }}{% else %}None yet{% endif %}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="text-muted">Upcoming Reminder</div>
+            <div class="fw-semibold text-danger">{% if next_donation_reminder_date %}{{ next_donation_reminder_date|date:"d M Y" }}{% else %}Not scheduled{% endif %}</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <form method="post" action="{% url 'donor_reminder_preferences' %}" class="d-flex align-items-center gap-2">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'dashboard' %}">
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="dashReminderSwitch" name="reminder_notifications_enabled" {% if donor_profile.reminder_notifications_enabled %}checked{% endif %} onchange="this.form.submit()">
+                <label class="form-check-label xsmall" for="dashReminderSwitch">Reminders</label>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
       <div class="card border-0 shadow-sm rounded-4 mt-4 overflow-hidden">
         <div class="card-header bg-white border-bottom p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div>

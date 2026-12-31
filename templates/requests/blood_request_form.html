@@ -35,6 +35,14 @@
               {% endif %}
 
               <div class="row g-3">
+                <div class="col-md-5">
+                  <label for="{{ form.relationship.id_for_label }}" class="form-label fw-semibold small">{{ form.relationship.label }}</label>
+                  {{ form.relationship }}
+                  {% for error in form.relationship.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
                 <div class="col-md-7">
                   <label for="{{ form.patient_name.id_for_label }}" class="form-label fw-semibold small">Patient Name</label>
                   {{ form.patient_name }}
@@ -43,10 +51,42 @@
                   {% endfor %}
                 </div>
 
-                <div class="col-md-5">
+                <div class="col-md-4">
+                  <label for="{{ form.patient_age.id_for_label }}" class="form-label fw-semibold small">{{ form.patient_age.label }}</label>
+                  {{ form.patient_age }}
+                  {% for error in form.patient_age.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-4">
+                  <label for="{{ form.patient_gender.id_for_label }}" class="form-label fw-semibold small">{{ form.patient_gender.label }}</label>
+                  {{ form.patient_gender }}
+                  {% for error in form.patient_gender.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-4">
                   <label for="{{ form.blood_group.id_for_label }}" class="form-label fw-semibold small">{{ form.blood_group.label }}</label>
                   {{ form.blood_group }}
                   {% for error in form.blood_group.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.blood_component.id_for_label }}" class="form-label fw-semibold small">{{ form.blood_component.label }}</label>
+                  {{ form.blood_component }}
+                  {% for error in form.blood_component.errors %}
+                    <div class="text-danger xsmall mt-1">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.urgency.id_for_label }}" class="form-label fw-semibold small">{{ form.urgency.label }}</label>
+                  {{ form.urgency }}
+                  {% for error in form.urgency.errors %}
                     <div class="text-danger xsmall mt-1">{{ error }}</div>
                   {% endfor %}
                 </div>

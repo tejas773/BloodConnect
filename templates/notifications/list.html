@@ -28,6 +28,22 @@
           {% endif %}
         </div>
 
+        <!-- Filter Tabs -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <a href="{% url 'notifications_list' %}" class="btn btn-sm rounded-pill px-3 {% if selected_filter == 'all' %}btn-danger{% else %}btn-light border{% endif %}">
+            All ({{ total_count }})
+          </a>
+          <a href="{% url 'notifications_list' %}?filter=unread" class="btn btn-sm rounded-pill px-3 {% if selected_filter == 'unread' %}btn-danger{% else %}btn-light border{% endif %}">
+            Unread ({{ unread_count }})
+          </a>
+          <a href="{% url 'notifications_list' %}?filter=read" class="btn btn-sm rounded-pill px-3 {% if selected_filter == 'read' %}btn-danger{% else %}btn-light border{% endif %}">
+            Read ({{ read_count }})
+          </a>
+          <a href="{% url 'notifications_list' %}?filter=emergency" class="btn btn-sm rounded-pill px-3 {% if selected_filter == 'emergency' %}btn-danger{% else %}btn-light border{% endif %}">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>Emergency Alerts ({{ emergency_count }})
+          </a>
+        </div>
+
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
           {% if notifications %}
             <div class="list-group list-group-flush">
@@ -36,7 +52,9 @@
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                   <div class="d-flex gap-3">
                     <span class="bc-mini-icon mt-1">
-                      {% if notif.notification_type == 'contact_request_accepted' or notif.notification_type == 'donor_verification' %}
+                      {% if notif.notification_type == 'emergency_blood_alert' %}
+                        <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+                      {% elif notif.notification_type == 'contact_request_accepted' or notif.notification_type == 'donor_verification' %}
                         <i class="bi bi-check-circle-fill text-success"></i>
                       {% elif notif.notification_type == 'contact_request_rejected' %}
                         <i class="bi bi-x-circle-fill text-danger"></i>
@@ -47,8 +65,13 @@
                     <div>
                       <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                         <h6 class="fw-bold mb-0">{{ notif.title }}</h6>
+                        {% if notif.notification_type == 'emergency_blood_alert' %}
+                          <span class="badge bg-danger-subtle text-danger rounded-pill xsmall">Emergency</span>
+                        {% endif %}
                         {% if not notif.is_read %}
                           <span class="badge bg-danger rounded-pill xsmall">New</span>
+                        {% else %}
+                          <span class="badge bg-light text-muted border rounded-pill xsmall">Read</span>
                         {% endif %}
                       </div>
                       <p class="text-secondary small mb-1">{{ notif.message }}</p>

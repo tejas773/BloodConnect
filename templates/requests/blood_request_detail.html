@@ -33,9 +33,14 @@
                 </div>
               </div>
             </div>
-            <span class="badge {{ blood_req.status_badge_class }} rounded-pill px-3 py-2 fs-6">
-              {{ blood_req.status }}
-            </span>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge {{ blood_req.urgency_badge_class }} rounded-pill px-3 py-2 fs-6">
+                {{ blood_req.urgency }}
+              </span>
+              <span class="badge {{ blood_req.status_badge_class }} rounded-pill px-3 py-2 fs-6">
+                {{ blood_req.status }}
+              </span>
+            </div>
           </div>
 
           <div class="card-body p-4 p-md-5">
@@ -50,6 +55,36 @@
                 <div class="bc-detail-box">
                   <div class="text-muted xsmall text-uppercase fw-semibold">Blood Group</div>
                   <div class="fw-bold fs-5 text-danger mt-1">{{ blood_req.blood_group }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Blood Component</div>
+                  <div class="fw-semibold text-dark mt-1">{{ blood_req.blood_component }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Urgency Level</div>
+                  <div class="mt-1"><span class="badge {{ blood_req.urgency_badge_class }} rounded-pill px-3">{{ blood_req.urgency }}</span></div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Relationship</div>
+                  <div class="fw-semibold text-dark mt-1">{{ blood_req.relationship }}</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Patient Age</div>
+                  <div class="fw-semibold text-dark mt-1">{% if blood_req.patient_age is not None %}{{ blood_req.patient_age }} years{% else %}Not provided{% endif %}</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Patient Gender</div>
+                  <div class="fw-semibold text-dark mt-1">{{ blood_req.patient_gender|default:"Not specified" }}</div>
                 </div>
               </div>
               <div class="col-sm-6 col-md-4">

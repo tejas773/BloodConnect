@@ -121,6 +121,89 @@
                   <div class="fw-semibold text-dark mt-1">{{ user.email }}</div>
                 </div>
               </div>
+
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Date of Birth</div>
+                  <div class="fw-semibold text-dark mt-1">{{ donor_profile.date_of_birth|date:"d M Y"|default:"Not provided" }}</div>
+                </div>
+              </div>
+
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Gender</div>
+                  <div class="fw-semibold text-dark mt-1">{{ donor_profile.gender|default:"Not specified" }}</div>
+                </div>
+              </div>
+
+              <div class="col-sm-6 col-md-4">
+                <div class="bc-detail-box">
+                  <div class="text-muted xsmall text-uppercase fw-semibold">Weight / Height</div>
+                  <div class="fw-semibold text-dark mt-1">
+                    {% if donor_profile.weight_kg %}{{ donor_profile.weight_kg }} kg{% else %}—{% endif %}
+                    &bull;
+                    {% if donor_profile.height_cm %}{{ donor_profile.height_cm }} cm{% else %}—{% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Private Medical Details (Owner & Authorized Admin Only) -->
+            <div class="border-top pt-4 mt-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h6 class="fw-bold mb-0">
+                  <i class="bi bi-lock-fill text-danger me-1"></i>Private Medical Information
+                </h6>
+                <span class="badge bg-light text-dark border rounded-pill xsmall">Hidden from public</span>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-sm-6 col-md-4">
+                  <div class="bc-detail-box">
+                    <div class="text-muted xsmall text-uppercase fw-semibold">Last Haemoglobin</div>
+                    <div class="fw-semibold text-dark mt-1">
+                      {% if donor_profile.last_haemoglobin %}{{ donor_profile.last_haemoglobin }} g/dL{% else %}Not provided{% endif %}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-sm-6 col-md-4">
+                  <div class="bc-detail-box">
+                    <div class="text-muted xsmall text-uppercase fw-semibold">Recent Illness</div>
+                    <div class="fw-semibold text-dark mt-1">
+                      {% if donor_profile.recent_illness is True %}Yes{% elif donor_profile.recent_illness is False %}No{% else %}Not declared{% endif %}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-sm-6 col-md-4">
+                  <div class="bc-detail-box">
+                    <div class="text-muted xsmall text-uppercase fw-semibold">Previous Transfusion</div>
+                    <div class="fw-semibold text-dark mt-1">
+                      {% if donor_profile.previous_blood_transfusion is True %}Yes{% elif donor_profile.previous_blood_transfusion is False %}No{% else %}Not declared{% endif %}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="bc-detail-box">
+                    <div class="text-muted xsmall text-uppercase fw-semibold">Medical History</div>
+                    <div class="small text-dark mt-1">{{ donor_profile.medical_history|default:"None provided." }}</div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="bc-detail-box">
+                    <div class="text-muted xsmall text-uppercase fw-semibold">Current Medication</div>
+                    <div class="small text-dark mt-1">{{ donor_profile.current_medication|default:"None provided." }}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="alert alert-light border rounded-3 mt-3 mb-0 xsmall text-muted">
+                <i class="bi bi-info-circle text-danger me-1"></i>
+                Final medical eligibility to donate blood is always decided by authorized medical staff at the donation centre.
+              </div>
             </div>
 
             <!-- Action Controls -->

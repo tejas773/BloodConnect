@@ -40,4 +40,21 @@
       <i class="bi bi-clock-history me-1"></i>Donations
     </a>
   </li>
+  <li class="nav-item">
+    <a class="nav-link rounded-pill {% if request.resolver_match.url_name == 'admin_organizations' %}active{% endif %}" href="{% url 'admin_organizations' %}">
+      <i class="bi bi-building-check me-1"></i>Organizations
+    </a>
+  </li>
+  {% if user.is_superuser %}
+  <li class="nav-item">
+    <a class="nav-link rounded-pill {% if request.resolver_match.url_name == 'admin_analytics' %}active{% endif %}" href="{% url 'admin_analytics' %}">
+      <i class="bi bi-bar-chart-line-fill me-1"></i>Analytics
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link rounded-pill {% if request.resolver_match.url_name == 'admin_inventory' %}active{% endif %}" href="{% url 'admin_inventory' %}">
+      <i class="bi bi-boxes me-1"></i>Inventory
+    </a>
+  </li>
+  {% endif %}
 </ul>

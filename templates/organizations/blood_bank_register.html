@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Independent Licensed Blood Bank Registration – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <div class="row justify-content-center">
+      <div class="col-lg-9 col-xl-8">
+        <div class="mb-4">
+          <a href="{% url 'organizations_portal' %}" class="text-danger small fw-semibold text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i>Back to Organizations
+          </a>
+          <h2 class="fw-bold mt-2 mb-1">Independent Licensed Blood Bank Registration</h2>
+          <p class="text-secondary small mb-0">
+            Strictly for independent blood banks holding a valid government license. Applications remain <strong>Pending</strong> until approved by a super administrator.
+          </p>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+          <div class="alert alert-warning rounded-3 small mb-4">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            Unlicensed organizations cannot register as licensed blood banks. License documents are stored privately and reviewed only by super administrators.
+          </div>
+
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger rounded-3 small">
+                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="row g-3">
+              <div class="col-md-7">
+                <label for="{{ form.blood_bank_name.id_for_label }}" class="form-label fw-semibold small">{{ form.blood_bank_name.label }}</label>
+                {{ form.blood_bank_name }}
+                {% for error in form.blood_bank_name.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-5">
+                <label for="{{ form.license_number.id_for_label }}" class="form-label fw-semibold small">{{ form.license_number.label }}</label>
+                {{ form.license_number }}
+                {% for error in form.license_number.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-12">
+                <label for="{{ form.registration_details.id_for_label }}" class="form-label fw-semibold small">{{ form.registration_details.label }}</label>
+                {{ form.registration_details }}
+                {% for error in form.registration_details.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                <label for="{{ form.official_email.id_for_label }}" class="form-label fw-semibold small">{{ form.official_email.label }}</label>
+                {{ form.official_email }}
+                {% for error in form.official_email.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.contact_number.id_for_label }}" class="form-label fw-semibold small">{{ form.contact_number.label }}</label>
+                {{ form.contact_number }}
+                {% for error in form.contact_number.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-12">
+                <label for="{{ form.authorized_representative.id_for_label }}" class="form-label fw-semibold small">{{ form.authorized_representative.label }}</label>
+                {{ form.authorized_representative }}
+                {% for error in form.authorized_representative.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-12">
+                <label for="{{ form.address.id_for_label }}" class="form-label fw-semibold small">{{ form.address.label }}</label>
+                {{ form.address }}
+                {% for error in form.address.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-4">
+                <label for="{{ form.city.id_for_label }}" class="form-label fw-semibold small">{{ form.city.label }}</label>
+                {{ form.city }}
+                {% for error in form.city.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-4">
+                <label for="{{ form.state.id_for_label }}" class="form-label fw-semibold small">{{ form.state.label }}</label>
+                {{ form.state }}
+                {% for error in form.state.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-4">
+                <label for="{{ form.pincode.id_for_label }}" class="form-label fw-semibold small">{{ form.pincode.label }}</label>
+                {{ form.pincode }}
+                {% for error in form.pincode.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-12">
+                <label for="{{ form.license_document.id_for_label }}" class="form-label fw-semibold small">{{ form.license_document.label }}</label>
+                {{ form.license_document }}
+                {% if form.license_document.help_text %}
+                  <div class="form-text xsmall">{{ form.license_document.help_text }}</div>
+                {% endif %}
+                {% for error in form.license_document.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              <div class="col-12">
+                <div class="form-check">
+                  {{ form.is_licensed_confirmation }}
+                  <label class="form-check-label small" for="{{ form.is_licensed_confirmation.id_for_label }}">
+                    {{ form.is_licensed_confirmation.label }}
+                  </label>
+                </div>
+                {% for error in form.is_licensed_confirmation.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+              <a href="{% url 'organizations_portal' %}" class="btn btn-light border rounded-pill px-4">Cancel</a>
+              <button type="submit" class="btn btn-bc-primary rounded-pill px-4">
+                <i class="bi bi-check-circle me-1"></i>Submit Blood Bank Registration
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

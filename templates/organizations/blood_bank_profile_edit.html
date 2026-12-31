@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Blood Bank Profile – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="mb-4">
+          <a href="{% url 'blood_bank_dashboard' %}" class="text-danger small fw-semibold text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i>Back to Blood Bank Dashboard
+          </a>
+          <h2 class="fw-bold mt-2 mb-1">Manage Blood Bank Profile</h2>
+          <p class="text-secondary small mb-0">
+            Update contact, address, and registration details. Verified license identity fields remain locked for security.
+          </p>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4">
+          <h6 class="fw-bold mb-3">Locked Verified License Identity</h6>
+          <div class="row g-3 small bg-light rounded-3 p-3 mb-4">
+            <div class="col-sm-6">
+              <div class="text-muted">Official Blood Bank Name</div>
+              <div class="fw-semibold">{{ blood_bank.blood_bank_name }}</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="text-muted">License Number</div>
+              <div class="fw-semibold">{{ blood_bank.license_number }}</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="text-muted">Official Email</div>
+              <div class="fw-semibold">{{ blood_bank.official_email }}</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="text-muted">Verification Status</div>
+              <div class="fw-semibold"><span class="badge bg-success rounded-pill">{{ blood_bank.verification_status }}</span></div>
+            </div>
+          </div>
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="{{ form.contact_number.id_for_label }}" class="form-label fw-semibold small">{{ form.contact_number.label }}</label>
+                {{ form.contact_number }}
+                {% for error in form.contact_number.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.authorized_representative.id_for_label }}" class="form-label fw-semibold small">{{ form.authorized_representative.label }}</label>
+                {{ form.authorized_representative }}
+                {% for error in form.authorized_representative.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                <label for="{{ form.registration_details.id_for_label }}" class="form-label fw-semibold small">{{ form.registration_details.label }}</label>
+                {{ form.registration_details }}
+                {% for error in form.registration_details.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                <label for="{{ form.address.id_for_label }}" class="form-label fw-semibold small">{{ form.address.label }}</label>
+                {{ form.address }}
+                {% for error in form.address.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-4">
+                <label for="{{ form.city.id_for_label }}" class="form-label fw-semibold small">{{ form.city.label }}</label>
+                {{ form.city }}
+                {% for error in form.city.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-4">
+                <label for="{{ form.state.id_for_label }}" class="form-label fw-semibold small">{{ form.state.label }}</label>
+                {{ form.state }}
+                {% for error in form.state.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-4">
+                <label for="{{ form.pincode.id_for_label }}" class="form-label fw-semibold small">{{ form.pincode.label }}</label>
+                {{ form.pincode }}
+                {% for error in form.pincode.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+              <a href="{% url 'blood_bank_dashboard' %}" class="btn btn-light border rounded-pill px-4">Cancel</a>
+              <button type="submit" class="btn btn-bc-primary rounded-pill px-4">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

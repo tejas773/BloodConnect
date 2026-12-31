@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Organization Registration – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <div class="text-center mx-auto mb-5" style="max-width: 640px;">
+      <span class="bc-eyebrow mb-2">Organizations</span>
+      <h2 class="fw-bold mb-2">Register an Organization</h2>
+      <p class="text-secondary small mb-0">
+        Hospitals and independent licensed blood banks are registered and verified separately on BloodConnect.
+        Not every hospital operates a blood bank, and only validly licensed blood banks may register as blood banks.
+      </p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      <!-- Hospitals Card -->
+      <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="bc-mini-icon"><i class="bi bi-hospital"></i></span>
+            {% if hospital_profile %}
+              <span class="badge {{ hospital_profile.verification_badge_class }} rounded-pill">{{ hospital_profile.verification_status }}</span>
+            {% else %}
+              <span class="badge bg-light text-dark border rounded-pill">Separate Portal</span>
+            {% endif %}
+          </div>
+          <h4 class="fw-bold mb-2">Hospital</h4>
+          <p class="text-secondary small mb-4">
+            For Government and Private hospitals coordinating patient blood requirements. Registering as a hospital does not imply blood bank licensing.
+          </p>
+          <div class="d-flex flex-wrap gap-2 mt-auto">
+            {% if hospital_profile %}
+              <a href="{% url 'hospital_status' %}" class="btn btn-bc-outline btn-sm rounded-pill px-4">
+                View Status
+              </a>
+              {% if hospital_profile.is_approved %}
+                <a href="{% url 'hospital_dashboard' %}" class="btn btn-bc-primary btn-sm rounded-pill px-4">
+                  Open Dashboard
+                </a>
+              {% endif %}
+            {% else %}
+              <a href="{% url 'hospital_register' %}" class="btn btn-bc-primary btn-sm rounded-pill px-4">
+                Register Hospital
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Independent Licensed Blood Banks Card -->
+      <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="bc-mini-icon"><i class="bi bi-droplet-half"></i></span>
+            {% if blood_bank_profile %}
+              <span class="badge {{ blood_bank_profile.verification_badge_class }} rounded-pill">{{ blood_bank_profile.verification_status }}</span>
+            {% else %}
+              <span class="badge bg-danger-subtle text-danger rounded-pill">License Required</span>
+            {% endif %}
+          </div>
+          <h4 class="fw-bold mb-2">Independent Licensed Blood Bank</h4>
+          <p class="text-secondary small mb-4">
+            Strictly for independent blood banks holding a valid government license. A license number and private license document upload are mandatory.
+          </p>
+          <div class="d-flex flex-wrap gap-2 mt-auto">
+            {% if blood_bank_profile %}
+              <a href="{% url 'blood_bank_status' %}" class="btn btn-bc-outline btn-sm rounded-pill px-4">
+                View Status
+              </a>
+              {% if blood_bank_profile.is_approved %}
+                <a href="{% url 'blood_bank_dashboard' %}" class="btn btn-bc-primary btn-sm rounded-pill px-4">
+                  Open Dashboard
+                </a>
+              {% endif %}
+            {% else %}
+              <a href="{% url 'blood_bank_register' %}" class="btn btn-bc-primary btn-sm rounded-pill px-4">
+                Register Blood Bank
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

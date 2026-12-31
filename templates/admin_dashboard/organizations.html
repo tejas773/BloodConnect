@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Organizations – Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container">
+    {% include 'admin_dashboard/nav.html' with page_heading="Manage Organizations" %}
+
+    {% if not user.is_superuser %}
+      <div class="alert alert-warning rounded-4 small mb-4">
+        <i class="bi bi-shield-lock-fill me-1"></i>
+        <strong>Read-only view:</strong> Only authorized <strong>super administrators</strong> can download private verification documents or approve/reject hospital and blood bank registrations.
+      </div>
+    {% endif %}
+
+    <!-- Search & Status Filter -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-6">
+          <label for="org-q" class="form-label small fw-semibold mb-1">Search</label>
+          <input id="org-q" type="text" name="q" value="{{ query }}" class="form-control" placeholder="Name, registration/license number, city, or email">
+        </div>
+        <div class="col-md-3">
+          <label for="org-status" class="form-label small fw-semibold mb-1">Verification Status</label>
+          <select id="org-status" name="status" class="form-select">
+            <option value="">All Statuses</option>
+            {% for choice in status_choices %}
+              <option value="{{ choice }}" {% if selected_status == choice %}selected{% endif %}>{{ choice }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-bc-primary rounded-pill px-4 flex-grow-1">Filter</button>
+          <a href="{% url 'admin_organizations' %}" class="btn btn-light border rounded-pill px-3">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Hospitals Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+      <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0"><i class="bi bi-hospital text-danger me-2"></i>Hospitals ({{ hospitals|length }})</h5>
+        <span class="xsmall text-muted">Separate from blood bank licensing</span>
+      </div>
+      <div class="card-body p-0">
+        {% if hospitals %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Hospital</th>
+                  <th>Type</th>
+                  <th>Reg. Number</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Document</th>
+                  <th class="text-end pe-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for hospital in hospitals %}
+                <tr>
+                  <td class="ps-4">
+                    <div class="fw-semibold">{{ hospital.hospital_name }}</div>
+                    <div class="xsmall text-muted">{{ hospital.official_email }} &bull; @{{ hospital.user.username }}</div>
+                  </td>
+                  <td>{{ hospital.hospital_type }}</td>
+                  <td><span class="fw-semibold">{{ hospital.registration_number }}</span></td>
+                  <td>{{ hospital.city }}, {{ hospital.state }} ({{ hospital.pincode }})</td>
+                  <td>
+                    <span class="badge {{ hospital.verification_badge_class }} rounded-pill">{{ hospital.verification_status }}</span>
+                    {% if hospital.rejection_reason %}
+                      <div class="xsmall text-danger mt-1">{{ hospital.rejection_reason }}</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if user.is_superuser %}
+                      <a href="{% url 'admin_organization_document' 'hospital' hospital.pk %}" class="btn btn-light border btn-sm rounded-pill px-3">
+                        <i class="bi bi-file-earmark-lock me-1"></i>Download
+                      </a>
+                    {% else %}
+                      <span class="text-muted xsmall"><i class="bi bi-lock-fill"></i> Super admin only</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end pe-4">
+                    {% if user.is_superuser %}
+                      <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                        {% if hospital.verification_status != 'Approved' %}
+                          <form method="post" action="{% url 'admin_organization_verify' 'hospital' hospital.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="approve">
+                            <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">Approve</button>
+                          </form>
+                        {% endif %}
+                        {% if hospital.verification_status != 'Rejected' %}
+                          <form method="post" action="{% url 'admin_organization_verify' 'hospital' hospital.pk %}" class="d-inline-flex gap-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reject">
+                            <input type="text" name="rejection_reason" class="form-control form-control-sm" placeholder="Reason (optional)" style="width: 140px;">
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">Reject</button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    {% else %}
+                      <span class="text-muted xsmall">Restricted</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted small">No hospital registrations found.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Independent Licensed Blood Banks Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0"><i class="bi bi-droplet-half text-danger me-2"></i>Independent Licensed Blood Banks ({{ blood_banks|length }})</h5>
+        <span class="xsmall text-muted">License required</span>
+      </div>
+      <div class="card-body p-0">
+        {% if blood_banks %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Blood Bank</th>
+                  <th>License Number</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>License Document</th>
+                  <th class="text-end pe-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for bb in blood_banks %}
+                <tr>
+                  <td class="ps-4">
+                    <div class="fw-semibold">{{ bb.blood_bank_name }}</div>
+                    <div class="xsmall text-muted">{{ bb.official_email }} &bull; @{{ bb.user.username }}</div>
+                  </td>
+                  <td><span class="fw-semibold">{{ bb.license_number }}</span></td>
+                  <td>{{ bb.city }}, {{ bb.state }} ({{ bb.pincode }})</td>
+                  <td>
+                    <span class="badge {{ bb.verification_badge_class }} rounded-pill">{{ bb.verification_status }}</span>
+                    {% if bb.rejection_reason %}
+                      <div class="xsmall text-danger mt-1">{{ bb.rejection_reason }}</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if user.is_superuser %}
+                      <a href="{% url 'admin_organization_document' 'blood-bank' bb.pk %}" class="btn btn-light border btn-sm rounded-pill px-3">
+                        <i class="bi bi-file-earmark-lock me-1"></i>Download
+                      </a>
+                    {% else %}
+                      <span class="text-muted xsmall"><i class="bi bi-lock-fill"></i> Super admin only</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end pe-4">
+                    {% if user.is_superuser %}
+                      <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                        {% if bb.verification_status != 'Approved' %}
+                          <form method="post" action="{% url 'admin_organization_verify' 'blood-bank' bb.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="approve">
+                            <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">Approve</button>
+                          </form>
+                        {% endif %}
+                        {% if bb.verification_status != 'Rejected' %}
+                          <form method="post" action="{% url 'admin_organization_verify' 'blood-bank' bb.pk %}" class="d-inline-flex gap-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reject">
+                            <input type="text" name="rejection_reason" class="form-control form-control-sm" placeholder="Reason (optional)" style="width: 140px;">
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">Reject</button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    {% else %}
+                      <span class="text-muted xsmall">Restricted</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted small">No blood bank registrations found.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Inventory Entry – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <div class="mb-4">
+          <a href="{% url 'blood_bank_inventory' %}" class="text-danger small fw-semibold text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i>Back to Blood Inventory
+          </a>
+          <h2 class="fw-bold mt-2 mb-1">Edit Inventory Entry</h2>
+          <p class="text-secondary small mb-0">{{ blood_bank.blood_bank_name }} &bull; {{ item.blood_group }} ({{ item.blood_component }})</p>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="{{ form.blood_group.id_for_label }}" class="form-label small fw-semibold">Blood Group</label>
+                {{ form.blood_group }}
+                {% for error in form.blood_group.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.blood_component.id_for_label }}" class="form-label small fw-semibold">Blood Component</label>
+                {{ form.blood_component }}
+                {% for error in form.blood_component.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.available_units.id_for_label }}" class="form-label small fw-semibold">Available Units</label>
+                {{ form.available_units }}
+                {% for error in form.available_units.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.status.id_for_label }}" class="form-label small fw-semibold">Status</label>
+                {{ form.status }}
+                {% for error in form.status.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.collection_date.id_for_label }}" class="form-label small fw-semibold">Collection Date</label>
+                {{ form.collection_date }}
+                {% for error in form.collection_date.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.expiry_date.id_for_label }}" class="form-label small fw-semibold">Expiry Date</label>
+                {{ form.expiry_date }}
+                {% for error in form.expiry_date.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                <label for="{{ form.notes.id_for_label }}" class="form-label small fw-semibold">Storage / Batch Notes</label>
+                {{ form.notes }}
+                {% for error in form.notes.errors %}<div class="text-danger xsmall mt-1">{{ error }}</div>{% endfor %}
+              </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+              <a href="{% url 'blood_bank_inventory' %}" class="btn btn-light border rounded-pill px-4">Cancel</a>
+              <button type="submit" class="btn btn-bc-primary rounded-pill px-4">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

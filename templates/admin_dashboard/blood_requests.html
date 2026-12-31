@@ -64,14 +64,17 @@
                   </td>
                   <td>
                     <div class="fw-semibold">{{ req.patient_name }}</div>
-                    <div class="xsmall text-muted">{{ req.contact_number }}</div>
+                    <div class="xsmall text-muted">{{ req.relationship }}{% if req.patient_age is not None %} &bull; {{ req.patient_age }} yrs{% endif %} &bull; {{ req.contact_number }}</div>
                   </td>
                   <td>
                     <span class="badge bg-danger-subtle text-danger fw-bold">{{ req.blood_group }}</span>
-                    <div class="xsmall text-muted mt-1">{{ req.units_required }} unit(s)</div>
+                    <div class="xsmall text-muted mt-1">{{ req.blood_component }} &bull; {{ req.units_required }} unit(s)</div>
                   </td>
                   <td>{{ req.hospital_name }}, {{ req.city }}</td>
-                  <td>{{ req.required_date|date:"d M Y" }}</td>
+                  <td>
+                    <div>{{ req.required_date|date:"d M Y" }}</div>
+                    <span class="badge {{ req.urgency_badge_class }} rounded-pill xsmall mt-1">{{ req.urgency }}</span>
+                  </td>
                   <td><span class="badge {{ req.status_badge_class }} rounded-pill">{{ req.status }}</span></td>
                   <td class="text-end pe-4">
                     <form method="post" action="{% url 'admin_blood_request_status' req.pk %}" class="d-inline-flex gap-1 align-items-center">

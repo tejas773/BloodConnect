@@ -71,7 +71,7 @@
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-3 border-top">
             <div class="xsmall text-muted">
               <i class="bi bi-info-circle text-danger me-1"></i>
-              Only admin-verified and currently available donors appear in public search results.
+              Exact blood group matching only. Results rank exact city, nearby city, then same state (verified &amp; available donors only).
             </div>
             <div class="d-flex flex-wrap gap-2">
               <a href="{% url 'donor_search' %}" class="btn btn-light border rounded-pill px-4 btn-sm">
@@ -145,6 +145,11 @@
             </div>
 
             <!-- Donor Public Info -->
+            {% if donor.match_label %}
+              <div class="mb-2">
+                <span class="badge {{ donor.match_badge_class }} rounded-pill">{{ donor.match_label }}</span>
+              </div>
+            {% endif %}
             <h5 class="fw-bold text-dark mb-1">{{ donor.full_name }}</h5>
             <p class="text-secondary small mb-3">
               <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ donor.city }}, {{ donor.state }}
@@ -168,6 +173,48 @@
         </div>
         {% endfor %}
       </div>
+
+      {% if page_obj.has_other_pages %}
+        <nav aria-label="Donor search results pagination" class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 mt-5">
+          <div class="small text-muted">
+            Showing page <strong>{{ page_obj.number }}</strong> of <strong>{{ page_obj.paginator.num_pages }}</strong>
+            ({{ result_count }} matching donor{{ result_count|pluralize }})
+          </div>
+          <ul class="pagination pagination-sm mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link text-danger" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                  Previous
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+              {% if page_obj.number == num %}
+                <li class="page-item active" aria-current="page">
+                  <span class="page-link bg-danger border-danger">{{ num }}</span>
+                </li>
+              {% else %}
+                <li class="page-item">
+                  <a class="page-link text-danger" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link text-danger" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">
+                  Next
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Next</span></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
     {% else %}
       <!-- Empty / No Results State -->
       <div class="card border-0 bg-light rounded-4 p-5 text-center bc-empty-state">

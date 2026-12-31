@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory History Log – BloodConnect{% endblock %}
+
+{% block content %}
+<section class="bc-auth-section py-5">
+  <div class="container py-lg-2">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <span class="bc-eyebrow mb-2">Audit Log</span>
+        <h2 class="fw-bold mb-1">Inventory Transaction History</h2>
+        <p class="text-secondary small mb-0">{{ blood_bank.blood_bank_name }} ({{ blood_bank.license_number }})</p>
+      </div>
+      <a href="{% url 'blood_bank_inventory' %}" class="btn btn-bc-outline btn-sm rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i>Back to Inventory
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-body p-0">
+        {% if logs %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Date &amp; Time</th>
+                  <th>Action</th>
+                  <th>Blood Group</th>
+                  <th>Component</th>
+                  <th>Units Change</th>
+                  <th>Reason</th>
+                  <th class="pe-4">Performed By</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in logs %}
+                <tr>
+                  <td class="ps-4 xsmall text-muted">{{ log.created_at|date:"d M Y, h:i A" }}</td>
+                  <td><span class="badge bg-light text-dark border rounded-pill">{{ log.action }}</span></td>
+                  <td><span class="badge bg-danger-subtle text-danger fw-bold">{{ log.blood_group }}</span></td>
+                  <td>{{ log.blood_component }}</td>
+                  <td class="fw-semibold">{{ log.previous_units }} &rarr; {{ log.new_units }} ({{ log.units_changed|stringformat:"+d" }})</td>
+                  <td>{{ log.reason|default:"—" }}</td>
+                  <td class="pe-4 xsmall">{{ log.performed_by.username|default:"System" }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-5 text-center text-muted small">No inventory transactions recorded yet.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav aria-label="Inventory history pagination" class="d-flex justify-content-end mt-4">
+        <ul class="pagination pagination-sm mb-0">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link text-danger" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+          {% endif %}
+          <li class="page-item active"><span class="page-link bg-danger border-danger">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link text-danger" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

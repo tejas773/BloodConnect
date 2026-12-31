@@ -22,12 +22,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-k-!i82zb*sd62ele&ttao^i!828)(tq=jbcf1564#29+fem-55'
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-k-!i82zb*sd62ele&ttao^i!828)(tq=jbcf1564#29+fem-55',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -126,14 +133,38 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 
-# Email
+# Email (configured via environment variables; never hardcode credentials)
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+_EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+_EMAIL_HOST = os.environ.get('EMAIL_HOST', 'localhost')
+_EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+_EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes')
+_EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False').lower() in ('true', '1', 'yes')
+_EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+_EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@bloodconnect.local')
+
+if _EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend':
+    MAILERS = {
+        'default': {
+            'BACKEND': _EMAIL_BACKEND,
+            'OPTIONS': {
+                'host': _EMAIL_HOST,
+                'port': _EMAIL_PORT,
+                'username': _EMAIL_HOST_USER,
+                'password': _EMAIL_HOST_PASSWORD,
+                'use_tls': _EMAIL_USE_TLS,
+                'use_ssl': _EMAIL_USE_SSL,
+            },
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': _EMAIL_BACKEND,
+        },
+    }
 
 
 # Authentication redirects
@@ -149,3 +180,8 @@ MESSAGE_TAGS = {
     messages.WARNING: 'warning',
     messages.ERROR: 'danger',
 }
+
+# Configurable informational donation reminder interval (days).
+# Reminders are informational only; final donor eligibility must be confirmed by qualified medical staff.
+DONATION_REMINDER_INTERVAL_DAYS = int(os.environ.get('DONATION_REMINDER_INTERVAL_DAYS', '90'))
+DONATION_REMINDER_LEAD_DAYS = int(os.environ.get('DONATION_REMINDER_LEAD_DAYS', '7'))
