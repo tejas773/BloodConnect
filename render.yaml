@@ -1,0 +1,69 @@
+# Render Blueprint for BloodConnect (Django + Managed PostgreSQL)
+# Docs: https://render.com/docs/blueprint-spec
+# NOTE: No secrets, passwords, or demo data are committed here.
+# After deploying, run `python manage.py createsuperuser` once in the Render Shell.
+
+databases:
+  - name: bloodconnect-db
+    databaseName: bloodconnect_db
+    user: bloodconnect_user
+    # Free tier is suitable for testing/demos (expires after Render's trial window).
+    # Upgrade to a paid PostgreSQL plan (e.g. basic-256mb) for permanent production data.
+    plan: free
+
+services:
+  - type: web
+    name: bloodconnect
+    runtime: python
+    # Upgrade to `starter` (or higher) if attaching a persistent disk for private_media.
+    plan: free
+    buildCommand: bash ./build.sh
+    startCommand: gunicorn bloodconnect.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 2 --timeout 120
+    healthCheckPath: /healthz
+    # Uncomment after upgrading plan to `starter`+ to persist uploaded org verification documents:
+    # disk:
+    #   name: bloodconnect-private-media
+    #   mountPath: /var/data/private_media
+    #   sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.2
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bloodconnect-db
+          property: connectionString
+      # Uncomment when attaching a persistent disk (Starter+ plan) at /var/data/private_media:
+      # - key: PRIVATE_MEDIA_ROOT
+      #   value: /var/data/private_media
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "True"
+      - key: DJANGO_SECURE_HSTS_SECONDS
+        value: "3600"
+      # Optional custom domain(s), comma-separated (RENDER_EXTERNAL_HOSTNAME is added automatically):
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        sync: false
+      # Production SMTP email configuration (fill in securely via Render Dashboard):
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.smtp.EmailBackend
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: EMAIL_USE_SSL
+        value: "False"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false

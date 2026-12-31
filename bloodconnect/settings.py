@@ -12,29 +12,117 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
+
 from django.contrib.messages import constants as messages
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def _env_bool(name, default=False):
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in ('true', '1', 'yes')
+
+
+def _env_list(name):
+    return [
+        item.strip()
+        for item in os.environ.get(name, '').split(',')
+        if item.strip()
+    ]
+
+
+def _build_database_config():
+    """Configure PostgreSQL from DATABASE_URL or individual DB_* environment variables."""
+    conn_max_age = int(os.environ.get('DB_CONN_MAX_AGE', '60'))
+    sslmode = os.environ.get('DB_SSLMODE', '').strip()
+    database_url = os.environ.get('DATABASE_URL', '').strip()
+
+    if database_url:
+        parsed = urlparse(database_url)
+        if parsed.scheme not in ('postgres', 'postgresql'):
+            raise ImproperlyConfigured(
+                'DATABASE_URL must use the postgres:// or postgresql:// scheme.'
+            )
+
+        query_params = parse_qs(parsed.query)
+        options = {}
+        url_sslmode = query_params.get('sslmode', [''])[0].strip()
+        effective_sslmode = url_sslmode or sslmode
+        if not effective_sslmode and os.environ.get('RENDER'):
+            effective_sslmode = 'require'
+        if effective_sslmode:
+            options['sslmode'] = effective_sslmode
+
+        return {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(parsed.path.lstrip('/')),
+            'USER': unquote(parsed.username or ''),
+            'PASSWORD': unquote(parsed.password or ''),
+            'HOST': parsed.hostname or 'localhost',
+            'PORT': str(parsed.port or 5432),
+            'CONN_MAX_AGE': conn_max_age,
+            'CONN_HEALTH_CHECKS': True,
+            'OPTIONS': options,
+        }
+
+    options = {}
+    if sslmode:
+        options['sslmode'] = sslmode
+
+    return {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('DB_NAME', 'bloodconnect_db'),
+        'USER': os.environ.get('DB_USER', 'postgres'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
+        'CONN_MAX_AGE': conn_max_age,
+        'CONN_HEALTH_CHECKS': True,
+        'OPTIONS': options,
+    }
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'django-insecure-k-!i82zb*sd62ele&ttao^i!828)(tq=jbcf1564#29+fem-55',
-)
-
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
+# Fail closed: DEBUG defaults to False unless DJANGO_DEBUG=True is set explicitly.
+DEBUG = _env_bool('DJANGO_DEBUG', default=False)
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
-    if host.strip()
-]
+# SECURITY WARNING: keep the secret key used in production secret!
+_secret_key = os.environ.get('DJANGO_SECRET_KEY', '').strip()
+if _secret_key:
+    if not DEBUG and _secret_key.startswith('django-insecure-'):
+        raise ImproperlyConfigured(
+            'DJANGO_SECRET_KEY must not use a django-insecure- value when DEBUG=False.'
+        )
+    SECRET_KEY = _secret_key
+elif DEBUG:
+    # Ephemeral key for local development only when DJANGO_DEBUG=True.
+    SECRET_KEY = get_random_secret_key()
+else:
+    raise ImproperlyConfigured(
+        'DJANGO_SECRET_KEY environment variable is required when DEBUG=False.'
+    )
+
+ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS')
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+if DEBUG and not ALLOWED_HOSTS:
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+
+CSRF_TRUSTED_ORIGINS = _env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+if RENDER_EXTERNAL_HOSTNAME:
+    _render_origin = f'https://{RENDER_EXTERNAL_HOSTNAME}'
+    if _render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_render_origin)
 
 
 # Application definition
@@ -51,6 +139,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -84,14 +173,7 @@ WSGI_APPLICATION = 'bloodconnect.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'bloodconnect_db',
-        'USER': 'postgres',
-        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-        'HOST': 'localhost',
-        'PORT': '5432',
-    }
+    'default': _build_database_config(),
 }
 
 
@@ -129,8 +211,46 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': (
+            'whitenoise.storage.CompressedManifestStaticFilesStorage'
+            if not DEBUG
+            else 'django.contrib.staticfiles.storage.StaticFilesStorage'
+        ),
+    },
+}
+
+# Private organization verification documents (stored outside static/public URLs).
+# On Render, point PRIVATE_MEDIA_ROOT to a mounted persistent disk path (e.g. /var/data/private_media).
+PRIVATE_MEDIA_ROOT = Path(
+    os.environ.get('PRIVATE_MEDIA_ROOT', str(BASE_DIR / 'private_media'))
+)
+
+# Security headers & HTTPS settings
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'same-origin'
+X_FRAME_OPTIONS = 'DENY'
+SESSION_COOKIE_HTTPONLY = True
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = _env_bool('DJANGO_SECURE_SSL_REDIRECT', default=True)
+    SECURE_REDIRECT_EXEMPT = [r'^healthz$']
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '3600'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool(
+        'DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False
+    )
+    SECURE_HSTS_PRELOAD = _env_bool('DJANGO_SECURE_HSTS_PRELOAD', default=False)
 
 
 # Email (configured via environment variables; never hardcode credentials)
