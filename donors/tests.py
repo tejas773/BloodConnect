@@ -3208,3 +3208,149 @@ class AdminAnalyticsStage10Tests(TestCase):
             self.assertNotIn('STAGE10_PATIENT_SECRET', body)
             self.assertNotIn('user10.private@example.com', body)
             self.assertNotIn('9811100001', body)
+
+
+class SeedDemoDataCommandTests(TestCase):
+    """Verify idempotency, safety defaults, labeling, and real-record isolation of seed_demo_data."""
+
+    def setUp(self):
+        self.tmp_private_media = tempfile.mkdtemp(prefix='bc_demo_test_')
+        self.addCleanup(lambda: shutil.rmtree(self.tmp_private_media, ignore_errors=True))
+        self.real_user = User.objects.create_user(
+            username='real_existing_user',
+            email='real.user@example.org',
+            password='RealUserPass!99',
+        )
+        self.real_donor = DonorProfile.objects.create(
+            user=self.real_user,
+            full_name='Real Existing Donor',
+            age=30,
+            blood_group='O+',
+            phone_number='9111100099',
+            city='Indore',
+            state='Madhya Pradesh',
+            is_available=True,
+            is_verified=True,
+        )
+
+    def test_requires_password_env_and_flag_guard(self):
+        import io
+        import os
+        from django.core.management import CommandError, call_command
+
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('DEMO_ACCOUNT_PASSWORD', None)
+            with self.assertRaises(CommandError):
+                call_command('seed_demo_data')
+
+        with self.assertRaises(CommandError):
+            call_command('seed_demo_data', '--allow-demo-donor-search')
+
+        # --dry-run works without password and writes nothing
+        call_command('seed_demo_data', '--dry-run', stdout=io.StringIO())
+        self.assertEqual(DonorProfile.objects.count(), 1)
+
+    def test_safe_default_mode_idempotency_and_real_record_isolation(self):
+        import io
+        import os
+        from django.core import mail
+        from django.core.management import call_command
+
+        # Create a non-demo user colliding with demo_donor_18 to ensure skip-without-overwrite
+        colliding = User.objects.create_user(
+            username='demo_donor_18',
+            email='real.collision@example.org',
+            password='KeepMyPassword!1',
+        )
+
+        out = io.StringIO()
+        with override_settings(PRIVATE_MEDIA_ROOT=self.tmp_private_media):
+            with patch.dict(os.environ, {'DEMO_ACCOUNT_PASSWORD': 'UnitTestDemoPass!2026'}):
+                call_command('seed_demo_data', stdout=out)
+                # Running a second time must create zero duplicates
+                call_command('seed_demo_data', stdout=io.StringIO())
+
+        # Password never printed in stdout
+        self.assertNotIn('UnitTestDemoPass!2026', out.getvalue())
+
+        # Zero emails sent to anyone
+        self.assertEqual(len(mail.outbox), 0)
+
+        # Real existing donor & colliding user completely untouched
+        self.real_donor.refresh_from_db()
+        self.assertEqual(self.real_donor.full_name, 'Real Existing Donor')
+        self.assertTrue(self.real_donor.is_available)
+        self.assertEqual(Notification.objects.filter(recipient=self.real_user).count(), 0)
+        colliding.refresh_from_db()
+        self.assertEqual(colliding.email, 'real.collision@example.org')
+        self.assertTrue(colliding.check_password('KeepMyPassword!1'))
+
+        # Demo donors: 17 created (demo_donor_18 skipped safely), ALL [DEMO], unverified & unavailable
+        demo_donors = DonorProfile.objects.exclude(user=self.real_user)
+        self.assertEqual(demo_donors.count(), 17)
+        for dp in demo_donors:
+            self.assertTrue(dp.full_name.startswith('[DEMO] '))
+            self.assertTrue(dp.user.email.endswith('@bloodconnect-demo.invalid'))
+            self.assertTrue(dp.phone_number.startswith('00000000'))
+            self.assertFalse(dp.is_verified)
+            self.assertFalse(dp.is_available)
+
+        # Safe default: all orgs Pending, all donations Pending, zero certificates issued
+        self.assertEqual(HospitalProfile.objects.filter(verification_status='Pending').count(), 2)
+        self.assertEqual(BloodBankProfile.objects.filter(verification_status='Pending').count(), 2)
+        self.assertEqual(BloodRequest.objects.count(), 6)
+        self.assertEqual(ContactRequest.objects.count(), 3)
+        self.assertEqual(BloodInventory.objects.count(), 12)
+        self.assertEqual(BloodInventoryLog.objects.count(), 12)
+        self.assertEqual(DonationRecord.objects.filter(verification_status='Pending').count(), 8)
+        self.assertEqual(DonationRecord.objects.filter(verification_status='Verified').count(), 0)
+        self.assertEqual(DonationRecord.objects.exclude(certificate_number__isnull=True).count(), 0)
+        self.assertEqual(Notification.objects.count(), 6)
+
+    def test_confirm_viva_demo_mode_and_optional_search_flag(self):
+        import io
+        import os
+        from django.core.management import call_command
+
+        with override_settings(PRIVATE_MEDIA_ROOT=self.tmp_private_media):
+            with patch.dict(os.environ, {'DEMO_ACCOUNT_PASSWORD': 'UnitTestDemoPass!2026'}):
+                call_command('seed_demo_data', '--confirm-viva-demo', stdout=io.StringIO())
+                call_command('seed_demo_data', '--confirm-viva-demo', stdout=io.StringIO())
+
+        # 1 hospital & 1 blood bank Approved; 1 each remain Pending
+        self.assertEqual(HospitalProfile.objects.filter(verification_status='Approved').count(), 1)
+        self.assertEqual(HospitalProfile.objects.filter(verification_status='Pending').count(), 1)
+        self.assertEqual(BloodBankProfile.objects.filter(verification_status='Approved').count(), 1)
+        self.assertEqual(BloodBankProfile.objects.filter(verification_status='Pending').count(), 1)
+
+        # 4 Verified + 4 Pending demo donations, ZERO certificate numbers generated
+        self.assertEqual(DonationRecord.objects.filter(verification_status='Verified').count(), 4)
+        self.assertEqual(DonationRecord.objects.filter(verification_status='Pending').count(), 4)
+        self.assertEqual(DonationRecord.objects.exclude(certificate_number__isnull=True).count(), 0)
+
+        # 6 demo donors verified, STILL unavailable without --allow-demo-donor-search
+        demo_donors = DonorProfile.objects.exclude(user=self.real_user)
+        self.assertEqual(demo_donors.count(), 18)
+        self.assertEqual(demo_donors.filter(is_verified=True).count(), 6)
+        self.assertEqual(demo_donors.filter(is_available=True).count(), 0)
+
+        # Separate DB test for --allow-demo-donor-search
+        DonorProfile.objects.exclude(user=self.real_user).delete()
+        User.objects.filter(username__startswith='demo_').delete()
+        with override_settings(PRIVATE_MEDIA_ROOT=self.tmp_private_media):
+            with patch.dict(os.environ, {'DEMO_ACCOUNT_PASSWORD': 'UnitTestDemoPass!2026'}):
+                call_command(
+                    'seed_demo_data',
+                    '--confirm-viva-demo',
+                    '--allow-demo-donor-search',
+                    stdout=io.StringIO(),
+                )
+        demo_donors_after = DonorProfile.objects.exclude(user=self.real_user)
+        self.assertEqual(demo_donors_after.filter(is_verified=True, is_available=True).count(), 6)
+        self.assertEqual(demo_donors_after.filter(is_available=False).count(), 12)
+        # Ensure donor search returns [DEMO] entries without exposing private fields
+        resp = self.client.get(reverse('donor_search'), {'blood_group': 'O+', 'city': 'Indore'})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, '[DEMO] Donor 01')
+        self.assertNotContains(resp, '0000000001')
+        self.assertNotContains(resp, 'bloodconnect-demo.invalid')

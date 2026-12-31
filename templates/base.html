@@ -44,35 +44,6 @@
   <!-- Reusable Footer -->
   {% include 'partials/footer.html' %}
 
-  <!-- Reusable Modal for Upcoming Modules (Login, Register, Search, Donor Registration) -->
-  <div class="modal fade" id="comingSoonModal" tabindex="-1" aria-labelledby="comingSoonModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 shadow-lg rounded-4">
-        <div class="modal-header border-0 pb-0">
-          <div class="d-flex align-items-center gap-2">
-            <span class="modal-icon-badge">
-              <i class="bi bi-droplet-fill"></i>
-            </span>
-            <h5 class="modal-title fw-bold mb-0" id="comingSoonModalLabel">Feature Coming Soon</h5>
-          </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body pt-3 pb-2">
-          <p class="text-secondary mb-2" id="comingSoonModalText">
-            This module is not implemented yet. Right now, we are completing the BloodConnect homepage design first.
-          </p>
-          <div class="alert alert-light border small text-muted mb-0 rounded-3">
-            <i class="bi bi-info-circle text-danger me-1"></i>
-            Next step: Confirm when you are ready to build user authentication, donor registration, and search.
-          </div>
-        </div>
-        <div class="modal-footer border-0 pt-2">
-          <button type="button" class="btn btn-bc-primary rounded-pill px-4" data-bs-dismiss="modal">Got it</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Reusable Privacy Policy Modal -->
   <div class="modal fade" id="privacyPolicyModal" tabindex="-1" aria-labelledby="privacyPolicyModalLabel"
     aria-hidden="true">
@@ -86,22 +57,19 @@
         </div>
         <div class="modal-body">
           <p class="text-secondary">
-            BloodConnect respects the privacy and safety of every donor and recipient using this platform.
+            BloodConnect respects the privacy and safety of every donor, patient, and partner organization using this platform.
           </p>
           <h6 class="fw-bold mt-3">1. Information We Collect</h6>
           <p class="text-secondary small">
-            When donor registration is enabled in upcoming modules, only essential details such as name, blood group,
-            city, and contact information will be collected to support blood donation coordination.
+            Only essential account, blood group, location, request, and optional donor health-history details are collected to support safe blood donation coordination and verification.
           </p>
-          <h6 class="fw-bold mt-3">2. How Information Is Used</h6>
+          <h6 class="fw-bold mt-3">2. How Information Is Protected</h6>
           <p class="text-secondary small">
-            Donor details are used strictly to help patients, families, and hospitals find compatible blood donors
-            during medical needs. We never sell or misuse personal data.
+            Donor phone numbers and email addresses are never shown publicly and are shared only after donor consent on a contact request. Medical history and medication fields remain strictly private. Organization verification documents are stored privately for authorized administrator review only, and public certificate verification masks donor names.
           </p>
-          <h6 class="fw-bold mt-3">3. Data Security &amp; Control</h6>
+          <h6 class="fw-bold mt-3">3. Data Control &amp; Medical Disclaimer</h6>
           <p class="text-secondary small mb-0">
-            Registered users will be able to update their availability status or request removal of their profile at any
-            time. This is an academic BCA 5th Semester Minor Project.
+            Registered donors can update their profile, availability status, and reminder preferences at any time from their dashboard. Final medical eligibility and blood compatibility must always be confirmed by qualified medical staff.
           </p>
         </div>
         <div class="modal-footer border-top">

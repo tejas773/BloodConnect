@@ -28,26 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. Dynamic content for the reusable "Coming Soon" modal
-  const comingSoonModal = document.getElementById('comingSoonModal');
-  if (comingSoonModal) {
-    comingSoonModal.addEventListener('show.bs.modal', (event) => {
-      const triggerButton = event.relatedTarget;
-      if (!triggerButton) return;
-
-      const moduleName = triggerButton.getAttribute('data-module') || 'Feature';
-      const message = triggerButton.getAttribute('data-message') ||
-        'This module will be implemented in the next step of BloodConnect.';
-
-      const titleEl = document.getElementById('comingSoonModalLabel');
-      const textEl = document.getElementById('comingSoonModalText');
-
-      if (titleEl) titleEl.textContent = `${moduleName} — Coming Soon`;
-      if (textEl) textEl.textContent = message;
-    });
-  }
-
-  // 4. Interactive Blood Group compatibility selector
+  // 3. Interactive Blood Group compatibility selector
   const bloodCards = document.querySelectorAll('.bc-blood-card');
   const compatGroupBadge = document.getElementById('compatGroupBadge');
   const compatGroupTag = document.getElementById('compatGroupTag');
@@ -88,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 5. Loading state on POST form submission (prevents duplicate double-clicks)
+  // 4. Loading state on POST form submission (prevents duplicate double-clicks)
   document.querySelectorAll('form[method="post"]').forEach((form) => {
     form.addEventListener('submit', () => {
       const submitBtn = form.querySelector('button[type="submit"]');
